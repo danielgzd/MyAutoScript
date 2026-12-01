@@ -65,9 +65,18 @@ async function query(s) {
   try {
     if (!Keychain.contains(key(s.id))) throw Error('未配置令牌');
     const req = new Request(s.url);
-    req.timeoutInterval = 7;
+    req.timeoutInterval = 15;
     req.headers = { Authorization: 'Bearer ' + Keychain.get(key(s.id)) };
-    const d = await req.loadJSON();
+    const body = await req.loadString();
+    const status = req.response?.statusCode;
+    if (status === 401 || status === 403) throw Error('访问令牌验证失败，请重新导入配置');
+    if (status !== 200) throw Error('HTTP ' + status + '，请检查接口地址');
+    let d;
+    try {
+      d = JSON.parse(body);
+    } catch (_) {
+      throw Error('接口返回非 JSON，可能被网络或代理拦截');
+    }
     if (
       req.response.statusCode !== 200 ||
       d.version !== 1 ||
@@ -80,11 +89,19 @@ async function query(s) {
       throw Error('接口不兼容');
     fm.writeString(cache, JSON.stringify(d));
     return { s, d, stale: Date.now() / 1000 - d.timestamp > 60 };
-  } catch (_) {
+  } catch (e) {
+    const raw = String(e?.message || '');
+    const error = /令牌|HTTP|非 JSON|接口不兼容/.test(raw)
+      ? raw
+      : /timed? ?out|timeout|超时/i.test(raw)
+        ? '网络请求超时，请检查代理线路'
+        : /certificate|ssl|tls|证书/i.test(raw)
+          ? 'HTTPS 证书连接失败'
+          : '无法连接接口，请检查网络或代理';
     try {
-      return { s, d: JSON.parse(fm.readString(cache)), stale: true };
+      return { s, d: JSON.parse(fm.readString(cache)), stale: true, error };
     } catch (_) {
-      return { s, d: null, stale: true };
+      return { s, d: null, stale: true, error };
     }
   }
 }
@@ -343,83 +360,213 @@ function denseDashboard(d, family) {
   txt(days + '天 ' + hours + '小时 ' + mins + '分钟', 0, 795, 32, '#EAF4FF', true);
   return ctx.getImage();
 }
+// Carbon-inspired composition; original implementation, no upstream assets copied.
+function carbonPalette() {
+  return Device.isUsingDarkAppearance()
+    ? {
+        bg: '#0C0D12',
+        card: '#181A22',
+        ink: '#E9EBF5',
+        muted: '#9AA1B2',
+        line: '#30323D',
+        accent: '#8B95FF',
+        blue: '#60A5FA',
+        green: '#34D399',
+        orange: '#FBB03B',
+        purple: '#A78BFA',
+      }
+    : {
+        bg: '#F3F4F8',
+        card: '#FFFFFF',
+        ink: '#1A1F36',
+        muted: '#72778A',
+        line: '#E5E7EE',
+        accent: '#4F5BEA',
+        blue: '#3B82F6',
+        green: '#16A34A',
+        orange: '#E8870B',
+        purple: '#8B5CF6',
+      };
+}
+function carbonCanvas(d, family, p) {
+  const small = family === 'small',
+    large = family === 'large';
+  const W = small ? 140 : 300,
+    H = small ? 112 : large ? 286 : 80,
+    scale = 3;
+  const c = new DrawContext();
+  c.size = new Size(W * scale, H * scale);
+  c.opaque = false;
+  function rect(x, y, w, h, color, r = 0) {
+    c.setFillColor(new Color(color));
+    if (r) {
+      const path = new Path();
+      path.addRoundedRect(
+        new Rect(x * scale, y * scale, w * scale, h * scale),
+        r * scale,
+        r * scale,
+      );
+      c.addPath(path);
+      c.fillPath();
+    } else c.fillRect(new Rect(x * scale, y * scale, w * scale, h * scale));
+  }
+  function t(v, x, y, size, color = p.ink, bold = false, width = W - x) {
+    c.setTextAlignedLeft();
+    c.setTextColor(new Color(color));
+    c.setFont(bold ? Font.boldSystemFont(size * scale) : Font.systemFont(size * scale));
+    c.drawTextInRect(String(v), new Rect(x * scale, y * scale, width * scale, size * 1.35 * scale));
+  }
+  function ring(cx, cy, r, n, color) {
+    const ratio = Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0;
+    for (let j = 0; j < 100; j++) {
+      const a = (j * Math.PI) / 50 - Math.PI / 2;
+      c.setFillColor(new Color(j < ratio ? color : p.line));
+      c.fillEllipse(
+        new Rect(
+          (cx + Math.cos(a) * r - 1.7) * scale,
+          (cy + Math.sin(a) * r - 1.7) * scale,
+          3.4 * scale,
+          3.4 * scale,
+        ),
+      );
+    }
+    c.setTextAlignedCenter();
+    c.setTextColor(new Color(p.ink));
+    c.setFont(Font.boldSystemFont((small ? 22 : 23) * scale));
+    c.drawTextInRect(
+      percent(n),
+      new Rect((cx - r) * scale, (cy - 14) * scale, r * 2 * scale, 31 * scale),
+    );
+  }
+  const values = [
+    ['CPU', d.cpu.percent, p.blue],
+    ['内存', d.memory.percent, p.purple],
+    ['磁盘', d.disk.percent, p.orange],
+  ];
+  if (small) {
+    ring(34, 39, 29, d.cpu.percent, p.blue);
+    t('CPU', 21, 75, 10, p.muted);
+    t('内存', 80, 8, 10, p.muted);
+    t(percent(d.memory.percent), 80, 22, 20, p.purple, true);
+    t('磁盘', 80, 51, 10, p.muted);
+    t(percent(d.disk.percent), 80, 65, 20, p.orange, true);
+    t('↓ ' + bytes(d.network.rxBytesPerSecond) + '/s', 0, 98, 10, p.green);
+    t('↑ ' + bytes(d.network.txBytesPerSecond) + '/s', 77, 98, 10, p.blue);
+  } else {
+    rect(0, 0, W, large ? 108 : 80, p.card, 14);
+    values.forEach((v, i) => {
+      const x = 50 + i * 100;
+      ring(x, large ? 43 : 31, large ? 29 : 23, v[1], v[2]);
+      t(v[0], x - 25, large ? 80 : 61, 11, p.muted, false, 60);
+    });
+    if (large) {
+      rect(0, 116, W, 76, p.card, 14);
+      t('网络吞吐', 12, 124, 11, p.muted);
+      t('下载 ↓', 12, 143, 10, p.green);
+      t('上传 ↑', 162, 143, 10, p.blue);
+      t(bytes(d.network.rxBytesPerSecond) + '/s', 12, 157, 23, p.ink, true, 138);
+      t(bytes(d.network.txBytesPerSecond) + '/s', 162, 157, 23, p.ink, true, 138);
+      const gb = (n) => (Number.isFinite(n) ? (n / 1073741824).toFixed(1) + 'G' : '—');
+      rect(0, 200, W, 86, p.card, 14);
+      const load = Array.isArray(d.cpu.load)
+        ? d.cpu.load.map((n) => Number(n).toFixed(2)).join(' / ')
+        : '—';
+      const entries = [
+        ['内存 已用 / 总量', gb(d.memory.used) + ' / ' + gb(d.memory.total)],
+        ['磁盘 已用 / 总量', gb(d.disk.used) + ' / ' + gb(d.disk.total)],
+        ['接收 / 发送累计', gb(d.network.rxBytes) + ' / ' + gb(d.network.txBytes)],
+        ['负载 1 / 5 / 15', load],
+      ];
+      entries.forEach((v, i) => {
+        const y = 207 + i * 18;
+        t(v[0], 12, y, 10, p.muted);
+        t(v[1], 146, y, 11, p.ink, true, 145);
+      });
+    }
+  }
+  return { image: c.getImage(), width: W, height: H };
+}
 async function build(family) {
-  const w = new ListWidget();
+  const w = new ListWidget(),
+    p = carbonPalette();
+  w.backgroundColor = new Color(p.bg);
   w.setPadding(12, 14, 10, 14);
-  const g = new LinearGradient();
-  g.colors = [new Color('#203B58'), new Color('#0B1527')];
-  g.locations = [0, 1];
-  w.backgroundGradient = g;
   w.url = 'scriptable:///run?scriptName=' + encodeURIComponent(Script.name());
   w.refreshAfterDate = new Date(Date.now() + 5 * 60000);
+  const small = family === 'small',
+    large = family === 'large';
   if (!servers.length && !demoMode) {
-    text(w, 'VPS MONITOR', 19, '#66DDF5', true);
-    w.addSpacer(12);
-    text(w, '运行脚本配置服务器', 14);
+    text(w, 'VPS Monitor', 18, p.ink, true);
+    w.addSpacer(10);
+    text(w, '运行脚本配置服务器', 12, p.muted);
     return w;
   }
   const r = demoMode ? demoResults()[0] : await query(servers[0]);
-  const header = w.addStack();
-  header.centerAlignContent();
-  text(header, '●', 12, r.stale ? '#FFBC71' : '#51E5BA');
-  header.addSpacer(6);
-  text(header, r.s.name, family === 'small' ? 15 : 19, '#F3F8FF', true);
-  header.addSpacer();
-  if (family !== 'small')
-    text(
-      header,
-      r.d ? (r.stale ? '数据过期' : '在线监测') : '连接失败',
-      11,
-      r.stale ? '#FFBC71' : '#51E5BA',
-    );
+  const top = w.addStack();
+  top.centerAlignContent();
+  text(top, r.s.name, small ? 14 : 17, p.ink, true);
+  top.addSpacer();
+  text(top, demoMode ? '演示' : r.stale ? '● 过期' : '● 在线', 10, r.stale ? p.orange : p.green);
+  w.addSpacer(small ? 5 : 8);
   if (!r.d) {
-    w.addSpacer(14);
-    text(w, '无法获取监控数据', 15, '#FFA179');
-    w.addSpacer(7);
-    text(w, '点击检查接口与令牌', 12, '#A4BBD3');
+    text(w, '连接不可用', 18, p.ink, true);
+    w.addSpacer(6);
+    const e = text(w, r.error || '请检查接口与令牌', 11, p.muted);
+    e.lineLimit = 3;
     return w;
   }
-  const d = r.d,
-    uptime = Math.floor(d.uptime / 86400) + '天 ' + Math.floor((d.uptime % 86400) / 3600) + '小时';
-  if (family === 'small') {
-    w.addSpacer(6);
-    resourceChart(w, d, true, 0, 132);
-    w.addSpacer(5);
-    text(
-      w,
-      '↓ ' +
-        bytes(d.network.rxBytesPerSecond) +
-        '/s  ↑ ' +
-        bytes(d.network.txBytesPerSecond) +
-        '/s',
-      11,
-      '#7DE9D3',
-      true,
-    );
-  } else {
-    w.addSpacer(7);
-    const chart = w.addImage(denseDashboard(d, family));
-    chart.resizable = true;
-    chart.imageSize = new Size(300, family === 'large' ? 280 : 90);
+  const drawn = carbonCanvas(r.d, family, p);
+  const image = w.addImage(drawn.image);
+  image.imageSize = new Size(small ? 125 : drawn.width, small ? 100 : drawn.height);
+  image.resizable = true;
+  if (family === 'medium') {
+    w.addSpacer(4);
+    const row = w.addStack();
+    text(row, '↓ ' + bytes(r.d.network.rxBytesPerSecond) + '/s', 12, p.green, true);
+    row.addSpacer();
+    text(row, '↑ ' + bytes(r.d.network.txBytesPerSecond) + '/s', 12, p.blue, true);
   }
-
   w.addSpacer();
-  const foot = w.addStack();
+  const footer = w.addStack();
+  const d = r.d;
   text(
-    foot,
-    demoMode
-      ? '演示数据'
-      : r.stale
-        ? '缓存 / 过期'
-        : '更新 ' + new Date(d.timestamp * 1000).toLocaleTimeString(),
-    family === 'small' ? 9 : 10,
-    '#92ADC8',
+    footer,
+    large
+      ? (d.cpu.cores || '—') + ' 核 · 运行 ' + Math.floor(d.uptime / 86400) + '天'
+      : demoMode
+        ? '演示数据'
+        : '运行 ' + Math.floor(d.uptime / 86400) + '天',
+    9,
+    p.muted,
   );
-  if (family === 'large') {
-    foot.addSpacer();
-    text(foot, '累计自开机 · ' + (d.hostname || 'VPS'), 9, '#92ADC8');
-  }
+  footer.addSpacer();
+  text(footer, demoMode ? '非实测' : new Date(d.timestamp * 1000).toLocaleTimeString(), 9, p.muted);
   return w;
+}
+
+// One-time private configuration handoff. Tokens are moved into device Keychain.
+async function importPrivateSetup() {
+  const cloud = FileManager.iCloud();
+  const setup = cloud.joinPath(cloud.documentsDirectory(), Script.name() + '.setup.json');
+  if (!cloud.fileExists(setup)) return false;
+  await cloud.downloadFileFromiCloud(setup);
+  const data = JSON.parse(cloud.readString(setup));
+  if (
+    !data.name ||
+    !/^https:\/\//.test(data.url) ||
+    typeof data.token !== 'string' ||
+    data.token.length < 32
+  )
+    throw new Error('导入配置无效');
+  const id = servers[0]?.id || UUID.string();
+  Keychain.set(key(id), data.token);
+  servers = [{ id, name: data.name, url: data.url }];
+  save();
+  cloud.remove(setup);
+  return true;
+}
+if (!config.runsInWidget && (await importPrivateSetup())) {
+  await (await build('large')).presentLarge();
 }
 if (config.runsInWidget) {
   Script.setWidget(await build(config.widgetFamily || 'medium'));
@@ -431,13 +578,26 @@ if (config.runsInWidget) {
       '预览中号',
       '预览大号',
       '演示三种尺寸',
+      '检测连接',
     ]);
     if (n < 0) break;
     if (n === 0) await edit(0);
     else if (n === 1) await (await build('small')).presentSmall();
     else if (n === 2) await (await build('medium')).presentMedium();
     else if (n === 3) await (await build('large')).presentLarge();
-    else {
+    else if (n === 5) {
+      const alert = new Alert();
+      alert.title = '连接检测';
+      if (!servers[0]) alert.message = '请先配置服务器';
+      else {
+        const result = await query(servers[0]);
+        alert.message =
+          result.error ||
+          '连接成功，采集时间：' + new Date(result.d.timestamp * 1000).toLocaleString();
+      }
+      alert.addAction('完成');
+      await alert.presentAlert();
+    } else {
       demoMode = true;
       await (await build('small')).presentSmall();
       await (await build('medium')).presentMedium();

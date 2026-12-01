@@ -25,3 +25,9 @@ Cookie 自动获取：在 Loon 导入 ../Loon/plugins/china-unicom.lnplugin 对�
 ## 验证状态
 
 代码做过语法及模拟结构检查；VPS 韩国实例采集与HTTPS鉴权通过。不同iPhone尺寸的完整排版及所有URL跳转尚未确认。图表不是实时动画。
+
+## VPS Carbon 外观（2026-12-01）
+
+参考 [mrjoechen/luci-theme-carbon](https://github.com/mrjoechen/luci-theme-carbon) 的浅深色配色、圆角面板与资源仪表，组件使用独立绘图实现，未复制上游代码或图片。三种尺寸均只展示一台VPS；自动跟随系统外观。小号突出CPU，中号显示三项资源环形图，大号增加网络速率与资源明细。没有虚构的历史趋势。
+
+已有脚本配置和Keychain键保持兼容。私人一次性 setup.json 不属于公开发布内容，不要提交此类文件。
