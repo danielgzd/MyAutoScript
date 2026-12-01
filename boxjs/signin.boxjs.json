@@ -227,7 +227,9 @@
         "gzd_cmcc_last_result",
         "gzd_cmcc_ledger",
         "gzd_cmcc_lock",
-        "gzd_cmcc_notice_status"
+        "gzd_cmcc_notice_status",
+        "gzd_cmcc_candidate",
+        "gzd_cmcc_capture_seen_at"
       ],
       "settings": [
         {
@@ -243,6 +245,13 @@
           "val": true,
           "type": "boolean",
           "desc": "成功、失败和缺凭证均通知；定时任务相同结果当天去重。"
+        },
+        {
+          "id": "gzd_cmcc_capture_seen_at",
+          "name": "最近捕获规则命中时间",
+          "val": "",
+          "type": "text",
+          "desc": "为空说明规则尚未触发：检查插件是否更新启用、MitM证书以及是否进入对应签到页。"
         },
         {
           "id": "gzd_cmcc_capture_status",
@@ -273,7 +282,7 @@
           "desc": "调用Loon通知API不代表手机已展示。"
         }
       ],
-      "script": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc1"
+      "script": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc2"
     }
   ],
   "icon": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/assets/xingshu.png",

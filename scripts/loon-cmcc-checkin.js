@@ -1,4 +1,4 @@
-/** 中国移动每日签到 / 星枢 · Loon，cmcc1。
+/** 中国移动每日签到 / 星枢 · Loon，cmcc2。
  * 仅 markstatus、domark；不包含任务、领奖、补签、购买或抽奖。
  * 首次进入中国移动 App 签到页自动捕获请求 Cookie 和响应 Set-Cookie。
  * 凭证只保存在本机，不内置账号，不在 GitHub Actions 执行。
@@ -7,6 +7,7 @@
   'use strict';
   const BASE = 'https://wx.10086.cn/qwhdhub/api/mark/';
   const STATE = 'mark31/markstatus', SIGN = 'mark31/domark';
+  const CANDIDATE = 'gzd_cmcc_candidate';
   const KEY = 'gzd_cmcc_credentials', LEDGER = 'gzd_cmcc_ledger';
   const store = typeof $persistentStore !== 'undefined' ? $persistentStore : null;
   const read = k => store ? store.read(k) : null;
@@ -43,7 +44,7 @@
     const c = pairs(cookie), h = lower(headers), raw = h['set-cookie'];
     const values = Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : [];
     for (const value of values) {
-      for (const p of String(value).split(/,(?=\s*[^\s=;,]+=)/)) {
+      for (const p of String(value).split(/\r?\n|,(?=\s*[^\s=;,]+=)/)) {
         const pair = p.trim().split(';')[0], i = pair.indexOf('=');
         if (i < 1) continue;
         const k = pair.slice(0, i), v = pair.slice(i + 1);
@@ -56,26 +57,31 @@
   const accepted = j => j && j.success === true && j.code === 'SUCCESS';
   const httpStatus = r => Number(r && (r.status || r.statusCode));
   function capture() {
-    const match = /^https:\/\/wx\.10086\.cn(?::443)?\/qwhdhub\/api\/mark\/(user\/info|mark31\/markstatus|mark31\/domark)(?:[?]|$)/.exec($request.url || '');
-    if (!match) return;
+    if (!/^https:\/\/wx\.10086\.cn(?::443)?\/qwhdhub\/(?:api\/mark\/|qwhdmark\/)/.test($request.url || '')) return;
     const response = typeof $response !== 'undefined' ? $response : null;
-    const j = response && json(response.body, null);
-    if (!response || httpStatus(response) !== 200 || !accepted(j)) {
-      write('gzd_cmcc_capture_status', '已命中，但响应未通过业务校验，未覆盖原凭证'); return;
-    }
-    const h = lower($request.headers), cookie = mergeCookie(h.cookie, response.headers);
+    const path = ($request.url || '').split('?')[0].replace('https://wx.10086.cn', '');
+    write('gzd_cmcc_capture_status', 'cmcc2 已命中' + (response ? '响应' : '请求') + '：' + path);
+    write('gzd_cmcc_capture_seen_at', new Date().toISOString());
+    const h = lower($request.headers), cookie = mergeCookie(h.cookie, response && response.headers);
     if (!pairs(cookie).QWHD_SESSION_TOKEN) {
-      write('gzd_cmcc_capture_status', '缺少 QWHD_SESSION_TOKEN，请在中国移动 App 重新登录并进入签到页'); return;
+      write('gzd_cmcc_capture_status', 'cmcc2 已命中，等待签到页面响应下发会话令牌'); return;
     }
-    const old = json(read(KEY), null), headers = {};
+    const headers = {};
     for (const k of ['user-agent', 'accept', 'x-requested-with']) if (typeof h[k] === 'string') headers[k] = h[k];
-    // Keep the page path only: do not retain login tickets or personal URL parameters.
     const referer = /^https:\/\/wx\.10086\.cn\/qwhdhub\/[^?#]*/.exec(h.referer || '');
     if (referer) headers.referer = referer[0];
     const value = { cookie, headers, capturedAt: new Date().toISOString() };
-    write(KEY, value); write('gzd_cmcc_capture_at', value.capturedAt);
-    write('gzd_cmcc_capture_status', '已从成功响应捕获 Cookie 与会话令牌，可定时签到');
-    if (!old || pairs(old.cookie).QWHD_SESSION_TOKEN !== pairs(cookie).QWHD_SESSION_TOKEN) notice('登录凭证已更新', '已保存到本机，后续自动定时签到；无需每天打开 App。');
+    const j = response && json(response.body, null);
+    if (response && httpStatus(response) === 200 && accepted(j)) {
+      const old = json(read(KEY), null);
+      write(KEY, value); write(CANDIDATE, '');
+      write('gzd_cmcc_capture_at', value.capturedAt);
+      write('gzd_cmcc_capture_status', 'cmcc2 已从成功响应捕获会话 Cookie，可定时签到');
+      if (!old || pairs(old.cookie).QWHD_SESSION_TOKEN !== pairs(cookie).QWHD_SESSION_TOKEN) notice('登录凭证已更新', '已保存到本机，后续自动定时签到；无需每天打开 App。');
+    } else if (!response || [200, 301, 302, 303, 307, 308].includes(httpStatus(response))) {
+      write(CANDIDATE, value);
+      write('gzd_cmcc_capture_status', 'cmcc2 已捕获入口 Cookie，待签到查询校验；可运行移动手动签到');
+    }
   }
   let current;
   function api(path, body) {
@@ -90,7 +96,7 @@
         const j = json(data, null);
         if (!accepted(j)) return reject(new Error('签到接口业务校验失败，请查看 App 登录状态；未报告成功'));
         const cookie = mergeCookie(current.cookie, response.headers);
-        if (pairs(cookie).QWHD_SESSION_TOKEN) { current.cookie = cookie; write(KEY, current); }
+        if (pairs(cookie).QWHD_SESSION_TOKEN) { current.cookie = cookie; }
         resolve(j);
       });
     });
@@ -109,6 +115,8 @@
   async function run() {
     if (!enabled('enabled', true)) { if (manual) notice('自动签到已关闭', '请在 BoxJS 开启中国移动签到'); return; }
     current = json(read(KEY), null);
+    const saved = current, candidate = json(read(CANDIDATE), null);
+    if (!current && candidate) current = candidate;
     if (!current || !pairs(current.cookie).QWHD_SESSION_TOKEN) { notice('尚未捕获登录凭证', '启用星枢插件和 MitM，打开中国移动 App 的签到页即可自动捕获。'); return; }
     const lock = json(read('gzd_cmcc_lock'), {});
     if (lock.at && Date.now() - lock.at < 120000) { if (manual) notice('已有签到执行中', '已阻止重复启动'); return; }
@@ -116,7 +124,18 @@
     write('gzd_cmcc_lock', { at: Date.now(), id: lockId });
     const date = day();
     try {
-      if (signed(await api(STATE, {}), date)) {
+      let page;
+      if (candidate && pairs(candidate.cookie).QWHD_SESSION_TOKEN && (!saved || candidate.cookie !== saved.cookie)) {
+        current = candidate;
+        try { page = await api(STATE, {}); signed(page, date); }
+        catch (e) { current = saved; if (!current) throw e; page = null; }
+      }
+      if (!page) page = await api(STATE, {});
+      const already = signed(page, date);
+      write(KEY, current); write(CANDIDATE, '');
+      write('gzd_cmcc_capture_at', current.capturedAt);
+      write('gzd_cmcc_capture_status', 'cmcc2 登录凭证已通过签到查询校验');
+      if (already) {
         write(LEDGER, { day: date, state: 'verified' });
         result('success', '今日已签到（已核验）', '服务端已确认今日签到，未重复提交。'); return;
       }
@@ -131,6 +150,7 @@
         write(LEDGER, { day: date, state: 'uncertain' });
         throw error || new Error('服务端未确认今日已签到，未报告成功，也未自动重试提交');
       }
+      write(KEY, current);
       write(LEDGER, { day: date, state: 'verified' });
       const noPrize = response && response.status === 'PRIZE_NO_CONFIG';
       result('success', '签到成功（已核验）', noPrize ? '今日签到已确认；活动返回未配置对应奖品，不代表签到失败。' : '复查签到状态为已签到；未执行领奖或其他任务。');
@@ -140,6 +160,9 @@
   if (typeof $request !== 'undefined') {
     try { capture(); } catch (_) { console.log('[中国移动] 凭证捕获未完成'); }
     $done({});
+  } else if (mode('diagnose')) {
+    const saved = json(read(KEY), null), pending = json(read(CANDIDATE), null);
+    notice('捕获诊断 cmcc2', '最近命中：' + (read('gzd_cmcc_capture_seen_at') || '尚未命中规则') + '\n已保存会话：' + (saved && pairs(saved.cookie).QWHD_SESSION_TOKEN ? '有' : '无') + '\n待校验会话：' + (pending && pairs(pending.cookie).QWHD_SESSION_TOKEN ? '有' : '无') + '\n' + (read('gzd_cmcc_capture_status') || '请更新并启用星枢插件，进入中国移动 App 签到页；仅打开首页不会触发。'), true); $done();
   } else if (mode('notify-test')) { notice('通知测试', '仅测试 Loon 本机通知，不调用签到接口。', true); $done(); }
   else if (mode('capture')) { notice('捕获入口不执行签到', '请保持插件启用并打开中国移动 App 签到页。'); $done(); }
   else run().catch(() => notice('签到初始化失败', '请检查本机存储和脚本运行环境')).finally(() => $done());

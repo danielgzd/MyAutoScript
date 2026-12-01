@@ -34,5 +34,17 @@ function run(initial={},request=null,response=null,server=null,arg='mode=cron'){
  x=await run(base,null,null,null,'mode=notify-test');assert.equal(x.calls.length,0);assert(x.notices.length);
  const allBox=JSON.parse(fs.readFileSync(path.join(__dirname,'../boxjs/signin.boxjs.json')));assert.equal(allBox.apps.filter(a=>a.id==='gzd_cmcc').length,1);
  assert(!source.includes('taskAward/'));assert(!source.includes('redoMark'));
+ // Multiline Set-Cookie is valid capture input too.
+ x=await run({},req,{...resp,headers:{'set-cookie':'qwhd_center_router=route; Path=/\nQWHD_SESSION_TOKEN='+secret+'; HttpOnly'}});assert(JSON.parse(x.data.gzd_cmcc_credentials).cookie.includes(secret));
+ // Request and HTML landing captures are candidates, not trusted credentials.
+ const landing={url:'https://wx.10086.cn/qwhdhub/qwhdmark/1021122301',headers:{Cookie:'QWHD_SESSION_TOKEN='+secret}};
+ x=await run({},landing);assert(x.data.gzd_cmcc_candidate);assert(!x.data.gzd_cmcc_credentials);assert(x.data.gzd_cmcc_capture_seen_at);
+ let pending=x.data;
+ x=await run(pending,null,null,(p,o,cb)=>cb(null,{status:200},JSON.stringify(envelope(1))));assert(x.data.gzd_cmcc_credentials);assert.equal(x.data.gzd_cmcc_candidate,'');assert.equal(JSON.parse(x.data.gzd_cmcc_last_result).status,'success');
+ x=await run({},landing,{status:302,headers:{'Set-Cookie':'QWHD_SESSION_TOKEN='+secret},body:''});assert(x.data.gzd_cmcc_candidate);assert(!x.data.gzd_cmcc_credentials);
+ // Invalid candidates must not destroy a working saved session.
+ x=await run({...base,gzd_cmcc_candidate:JSON.stringify({cookie:'QWHD_SESSION_TOKEN=bad-candidate',headers:{}})},null,null,(p,o,cb)=>{if(o.headers.Cookie.includes('bad-candidate'))return cb(null,{status:401},'');cb(null,{status:200},JSON.stringify(envelope(1)));});assert.equal(JSON.parse(x.data.gzd_cmcc_last_result).status,'success');assert.equal(JSON.parse(x.data.gzd_cmcc_credentials).cookie,stored.cookie);
+ x=await run({},null,null,null,'mode=diagnose');assert.equal(x.calls.length,0);assert(x.notices.some(n=>n.join('').includes('尚未命中')));
+ console.log('Additional checks passed: multiline cookies, request/landing candidate capture, validation and fallback, empty-state diagnostics');
  console.log('15 CMCC groups passed: response-cookie capture, cookie arrays/expiry, privacy, host guard, old credentials, verified sign-in/no-prize, timeout readback, no repeat submits, unknown schema, auth errors, locks/settings, notifications and merge');
 })();
