@@ -282,7 +282,7 @@
           "desc": "调用Loon通知API不代表手机已展示。"
         }
       ],
-      "script": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc2"
+      "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=20261201-cmcc2"
     }
   ],
   "icon": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/assets/xingshu.png",

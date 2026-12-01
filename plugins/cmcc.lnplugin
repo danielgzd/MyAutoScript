@@ -4,12 +4,12 @@
 #!author=danielgzd
 
 [Script]
-request if ${url} ~= /^https:\/\/wx\.10086\.cn(?::443)?\/qwhdhub\/(?:api\/mark\/|qwhdmark\/)/ then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc2", "mode=capture") with requires_body=false, timeout=5, tag="移动签到请求捕获"
-response if ${url} ~= /^https:\/\/wx\.10086\.cn(?::443)?\/qwhdhub\/(?:api\/mark\/|qwhdmark\/)/ then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc2", "mode=capture") with requires_body=true, timeout=5, tag="移动签到响应捕获"
-cron "35 8,9,12 * * *" then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc2", "mode=cron") with timeout=60, tag="移动每日签到"
-generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc2", "mode=manual") with timeout=60, tag="移动手动签到"
-generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc2", "mode=notify-test") with timeout=10, tag="移动通知测试"
-generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc2", "mode=diagnose") with timeout=10, tag="移动捕获诊断"
+request if ${url} ~= /^https:\/\/wx\.10086\.cn(?::443)?\/qwhdhub\/(?:api\/mark\/|qwhdmark\/)/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=20261201-cmcc2", "mode=capture") with requires_body=false, timeout=5, tag="移动签到请求捕获"
+response if ${url} ~= /^https:\/\/wx\.10086\.cn(?::443)?\/qwhdhub\/(?:api\/mark\/|qwhdmark\/)/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=20261201-cmcc2", "mode=capture") with requires_body=true, timeout=5, tag="移动签到响应捕获"
+cron "35 8,9,12 * * *" then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=20261201-cmcc2", "mode=cron") with timeout=60, tag="移动每日签到"
+generic then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=20261201-cmcc2", "mode=manual") with timeout=60, tag="移动手动签到"
+generic then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=20261201-cmcc2", "mode=notify-test") with timeout=10, tag="移动通知测试"
+generic then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=20261201-cmcc2", "mode=diagnose") with timeout=10, tag="移动捕获诊断"
 
 [Mitm]
 hostname=wx.10086.cn
