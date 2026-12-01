@@ -1,6 +1,6 @@
 #!name=星枢 · 自动化插件
 #!icon=https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/assets/xingshu.png
-#!desc=瓶子、小米社区、途虎、联通Cookie捕获；联通供BoxJS和Scriptable使用。需信任MitM证书，瓶子签名仍需App刷新。不要与单项任务重复启用。
+#!desc=瓶子、小米社区、途虎、移动签到与联通Cookie捕获；BoxJS统一管理。首次捕获凭证后定时执行；凭证失效需刷新。不要与单项插件重复启用。
 #!author=danielgzd
 
 [Script]
@@ -18,5 +18,10 @@ cron "17 7 * * *" then script("https://raw.githubusercontent.com/danielgzd/MyAut
 generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/tuhu.js") with timeout=60, tag="途虎手动签到"
 request if ${url} ~= /^https:\/\/m(?:xx)?\.client\.10010\.com\/(?:mobileserviceimportant\/home\/queryUserInfoSeven|servicequerybusiness\/operationservice\/(?:queryOcsPackageFlowLeftContentRevisedInJune|remainingQueryWebDiskTab))(?:[?]|$)/ then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/Loon/scripts/ChinaUnicomCapture.js") with requires_body=false, timeout=10, tag="联通Cookie获取"
 
+response if ${url} ~= /^https:\/\/wx\.10086\.cn(?::443)?\/qwhdhub\/api\/mark\/(?:user\/info|mark31\/markstatus|mark31\/domark)(?:\?.*)?$/ && ${response.status} == 200 then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc1", "mode=capture") with requires_body=true, timeout=5, tag="移动签到凭证捕获"
+cron "35 8,9,12 * * *" then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc1", "mode=cron") with timeout=60, tag="移动每日签到"
+generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc1", "mode=manual") with timeout=60, tag="移动手动签到"
+generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc1", "mode=notify-test") with timeout=10, tag="移动通知测试"
+
 [Mitm]
-hostname=pingxin-api.samaliong.top,api.vip.miui.com,api.tuhu.cn,m.client.10010.com,mxx.client.10010.com
+hostname=pingxin-api.samaliong.top,api.vip.miui.com,api.tuhu.cn,m.client.10010.com,mxx.client.10010.com,wx.10086.cn

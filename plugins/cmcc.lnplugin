@@ -1,0 +1,13 @@
+#!name=中国移动签到与凭证捕获
+#!icon=https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/assets/xingshu.png
+#!desc=首次打开中国移动App签到页捕获会话Cookie；每日08:35签到，09:35、12:35补查；仅签到，不执行领奖和其他任务。
+#!author=danielgzd
+
+[Script]
+response if ${url} ~= /^https:\/\/wx\.10086\.cn(?::443)?\/qwhdhub\/api\/mark\/(?:user\/info|mark31\/markstatus|mark31\/domark)(?:\?.*)?$/ && ${response.status} == 200 then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc1", "mode=capture") with requires_body=true, timeout=5, tag="移动签到凭证捕获"
+cron "35 8,9,12 * * *" then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc1", "mode=cron") with timeout=60, tag="移动每日签到"
+generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc1", "mode=manual") with timeout=60, tag="移动手动签到"
+generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc1", "mode=notify-test") with timeout=10, tag="移动通知测试"
+
+[Mitm]
+hostname=wx.10086.cn

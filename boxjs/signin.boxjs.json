@@ -214,6 +214,66 @@
           "desc": "由捕获规则更新，勿分享此内容"
         }
       ]
+    },
+    {
+      "id": "gzd_cmcc",
+      "name": "中国移动每日签到",
+      "desc": "中国移动App签到页；Cookie从请求和响应配对捕获，首次捕获后无需每天打开App。仅签到与必要查询。",
+      "keys": [
+        "gzd_cmcc",
+        "gzd_cmcc_credentials",
+        "gzd_cmcc_capture_at",
+        "gzd_cmcc_capture_status",
+        "gzd_cmcc_last_result",
+        "gzd_cmcc_ledger",
+        "gzd_cmcc_lock",
+        "gzd_cmcc_notice_status"
+      ],
+      "settings": [
+        {
+          "id": "@gzd_cmcc.enabled",
+          "name": "启用自动签到",
+          "val": true,
+          "type": "boolean",
+          "desc": "每天08:35执行，09:35、12:35补查，按设备本地时间；Loon需要保持启用。"
+        },
+        {
+          "id": "@gzd_cmcc.notifications",
+          "name": "结果通知",
+          "val": true,
+          "type": "boolean",
+          "desc": "成功、失败和缺凭证均通知；定时任务相同结果当天去重。"
+        },
+        {
+          "id": "gzd_cmcc_capture_status",
+          "name": "凭证捕获状态",
+          "val": "",
+          "type": "text",
+          "desc": "需要在中国移动App登录后进入签到页，获取QWHD_SESSION_TOKEN。"
+        },
+        {
+          "id": "gzd_cmcc_capture_at",
+          "name": "最近捕获时间",
+          "val": "",
+          "type": "text",
+          "desc": "凭证仅保存在Loon本机，不需要分享Cookie。"
+        },
+        {
+          "id": "gzd_cmcc_last_result",
+          "name": "最近签到结果",
+          "val": "",
+          "type": "text",
+          "desc": "签到后复查状态，不能仅凭HTTP200或奖品提示判断成功。"
+        },
+        {
+          "id": "gzd_cmcc_notice_status",
+          "name": "最近通知提交状态",
+          "val": "",
+          "type": "text",
+          "desc": "调用Loon通知API不代表手机已展示。"
+        }
+      ],
+      "script": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=20261201-cmcc1"
     }
   ],
   "icon": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/assets/xingshu.png",
