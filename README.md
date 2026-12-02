@@ -11,3 +11,7 @@
 - **运行记录**: [查看日志](https://github.com/danielgzd/MyAutoScript/actions/runs/46673566565/attempts/1)
 <!-- sign-status:end -->
 
+
+## 中国移动云端任务（待配置，未启用）
+
+已提供独立手动工作流，双重解锁并先只读检查。需要准备的Secrets与登录抓包方法见 [完整配置清单](docs/cmcc-actions-setup.md)。当前没有schedule，不会因提交代码自动签到。
