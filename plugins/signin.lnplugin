@@ -33,4 +33,4 @@ generic then script("https://proxy.231127.xyz:8443/scripts/quark/QuarkSign.js?v=
 request if ${url} ~= /^https:\/\/m(?:xx)?\.client\.10010\.com\/(?:mobileserviceimportant\/home\/queryUserInfoSeven|servicequerybusiness\/operationservice\/(?:queryOcsPackageFlowLeftContentRevisedInJune|remainingQueryWebDiskTab))(?:[?]|$)/ then script("https://proxy.231127.xyz:8443/scripts/unicom/ChinaUnicomCapture.js?v=6") with requires_body=false, timeout=10, tag="联通Cookie获取"
 
 [Mitm]
-hostname=pingxin-api.samaliong.top,api.vip.miui.com,api.tuhu.cn,m.client.10010.com,mxx.client.10010.com,wx.10086.cn
+hostname=pingxin-api.samaliong.top,api.vip.miui.com,api.tuhu.cn,m.client.10010.com,mxx.client.10010.com,wx.10086.cn,drive-member.quark.cn
