@@ -1,8 +1,10 @@
 // Quark daily capacity check-in. No request URLs or credentials are logged.
 (function () {
   var KEY = "QuarkSignSession";
+  var mode = typeof $argument === "string" ? $argument : "";
   function notice(body) {
-    $notification.post("夸克网盘签到", "", body);
+    $persistentStore.write(body, "QuarkSignLastResult");
+    $notification.post("星枢 · 夸克签到", "", body);
   }
   function call(method, url, session, body) {
     return new Promise(function (resolve, reject) {
@@ -34,6 +36,10 @@
     });
   }
   async function main() {
+    if (mode.indexOf("notify-test") >= 0) {
+      notice("Loon 通知测试成功");
+      return;
+    }
     if (typeof $request !== "undefined") {
       var url = $request.url;
       if (
@@ -63,6 +69,11 @@
       notice("登录参数已更新，每日 08:10 自动查询并签到。");
       return;
     }
+    if (
+      $persistentStore.read("QuarkSignEnabled") === "false" &&
+      mode.indexOf("manual") < 0
+    )
+      return;
     var raw = $persistentStore.read(KEY);
     if (!raw) {
       notice("请先打开夸克 App → 网盘 → 签到页，捕获登录参数。");
@@ -77,8 +88,10 @@
       info.data &&
       info.data.cap_sign &&
       info.data.cap_sign.sign_daily === true
-    )
+    ) {
+      if (mode.indexOf("manual") >= 0) notice("今天已经签到，无需重复领取。");
       return;
+    }
     if (
       !info.data ||
       !info.data.cap_sign ||

@@ -6,7 +6,7 @@
     {
       "id": "quark.capacity",
       "name": "夸克网盘容量签到",
-      "keys": ["QuarkSignSession"],
+      "keys": ["QuarkSignSession", "QuarkSignEnabled", "QuarkSignLastResult"],
       "settings": [
         {
           "id": "QuarkSignSession",
@@ -14,6 +14,19 @@
           "val": "",
           "type": "text",
           "desc": "由Loon请求捕获更新，包含敏感URL参数。"
+        },
+        {
+          "id": "QuarkSignEnabled",
+          "name": "启用夸克自动签到",
+          "val": true,
+          "type": "boolean",
+          "desc": "每日08:10，手机本地时间。关闭不影响手动检查。"
+        },
+        {
+          "id": "QuarkSignLastResult",
+          "name": "最近结果",
+          "val": "",
+          "type": "text"
         }
       ]
     }
