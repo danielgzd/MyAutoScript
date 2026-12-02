@@ -177,10 +177,7 @@
       "id": "gzd_tuhu",
       "name": "途虎养车",
       "script": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/tuhu.js",
-      "keys": [
-        "tuhu_token",
-        "tuhu_blackbox"
-      ],
+      "keys": ["tuhu_token", "tuhu_blackbox"],
       "settings": [
         {
           "id": "tuhu_token",
@@ -202,9 +199,7 @@
       "id": "danielgzd.unicom.cookie",
       "name": "中国联通 Cookie",
       "desc": "打开联通 App 刷新首页后自动捕获；供 Scriptable ChinaUnicom 使用。",
-      "keys": [
-        "ChinaUnicomCookie"
-      ],
+      "keys": ["ChinaUnicomCookie"],
       "settings": [
         {
           "id": "ChinaUnicomCookie",
@@ -283,6 +278,33 @@
         }
       ],
       "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=20261201-cmcc2"
+    },
+    {
+      "id": "quark.capacity",
+      "name": "夸克网盘容量签到",
+      "keys": ["QuarkSignSession", "QuarkSignEnabled", "QuarkSignLastResult"],
+      "settings": [
+        {
+          "id": "QuarkSignSession",
+          "name": "登录会话（勿分享）",
+          "val": "",
+          "type": "text",
+          "desc": "由Loon请求捕获更新，包含敏感URL参数。"
+        },
+        {
+          "id": "QuarkSignEnabled",
+          "name": "启用夸克自动签到",
+          "val": true,
+          "type": "boolean",
+          "desc": "每日08:10，手机本地时间。关闭不影响手动检查。"
+        },
+        {
+          "id": "QuarkSignLastResult",
+          "name": "最近结果",
+          "val": "",
+          "type": "text"
+        }
+      ]
     }
   ],
   "icon": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/assets/xingshu.png",
