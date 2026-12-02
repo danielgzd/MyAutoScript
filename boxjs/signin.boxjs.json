@@ -20,7 +20,8 @@
         "gzd_mi_community_header_Cookie",
         "gzd_mi_community_credentials",
         "gzd_mi_community_last_result",
-        "gzd_mi_community_notice_status"
+        "gzd_mi_community_notice_status",
+        "gzd_mi_community_task_summary"
       ],
       "settings": [
         {
@@ -78,6 +79,12 @@
           "val": "",
           "type": "text",
           "desc": "“已请求”只说明已调用Loon通知接口，不代表手机已展示。"
+        },
+        {
+          "id": "gzd_mi_community_task_summary",
+          "name": "任务状态汇总",
+          "type": "text",
+          "val": ""
         }
       ]
     },
@@ -232,7 +239,9 @@
         "gzd_cmcc_capture_seen_at",
         "gzd_cmcc_sso",
         "gzd_cmcc_sso_pending",
-        "gzd_cmcc_renewal_status"
+        "gzd_cmcc_renewal_status",
+        "gzd_cmcc_awards_result",
+        "gzd_cmcc_status_summary"
       ],
       "settings": [
         {
@@ -290,6 +299,25 @@
           "val": "",
           "type": "text",
           "desc": "需更新插件后重新进入移动签到页，捕获登录兑换响应。"
+        },
+        {
+          "id": "@gzd_cmcc.claim_awards",
+          "name": "领取已达标累计签到奖励",
+          "type": "boolean",
+          "val": true,
+          "desc": "仅服务端列出的accumulate类型；单轮最多3项；无付费或抽奖。"
+        },
+        {
+          "id": "gzd_cmcc_awards_result",
+          "name": "领奖结果",
+          "type": "text",
+          "val": ""
+        },
+        {
+          "id": "gzd_cmcc_status_summary",
+          "name": "签到汇总",
+          "type": "text",
+          "val": ""
         }
       ],
       "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=20261201-cmcc2"

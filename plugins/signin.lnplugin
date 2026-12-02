@@ -4,28 +4,28 @@
 #!author=danielgzd
 
 [Script]
-request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin\?/ then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=sso-20261202", "mode=capture") with requires_body=true, timeout=5, tag="移动登录兑换请求捕获"
-response if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin\?/ && ${response.status} == 200 then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=sso-20261202", "mode=capture") with requires_body=true, timeout=5, tag="移动登录兑换响应捕获"
+request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin\?/ then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=features-20261202", "mode=capture") with requires_body=true, timeout=5, tag="移动登录兑换请求捕获"
+response if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin\?/ && ${response.status} == 200 then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=features-20261202", "mode=capture") with requires_body=true, timeout=5, tag="移动登录兑换响应捕获"
 request if ${url} ~= /^https?:\/\/pingxin-api\.samaliong\.top(?::(?:80|443))?\/(?:member|fateMail|pingzi)\/[A-Za-z0-9/_-]+(?:\?.*)?$/ then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-bottle-checkin.js?v=20261125-auto7", "mode=capture") with requires_body=true, timeout=5, tag="瓶子凭证与模板捕获"
 response if ${url} ~= /^https?:\/\/pingxin-api\.samaliong\.top(?::(?:80|443))?\/fateMail\/taskList(?:\?.*)?$/ then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-bottle-checkin.js?v=20261125-auto7", "mode=capture") with requires_body=true, timeout=5, tag="瓶子凭证响应校验"
 cron "5 8,9,12 * * *" then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-bottle-checkin.js?v=20261125-auto7", "mode=cron") with timeout=120, tag="瓶子自动任务"
 generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-bottle-checkin.js?v=20261125-auto7", "mode=manual") with timeout=120, tag="瓶子手动检查"
 generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-bottle-checkin.js?v=20261125-auto7", "mode=notify-test") with timeout=10, tag="瓶子通知测试"
-response if ${url} ~= /^https:\/\/api\.vip\.miui\.com(?::443)?\/mtop\/planet\/wechat\/(?:userinfo|checkin\/mypagedata|member\/addCommunityGrowUpPointByActionV2)(?:\?.*)?$/ && ${response.status} == 200 then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-mi-community-checkin.js?v=sso-20261202", "mode=capture") with requires_body=true, timeout=5, tag="小米社区凭证捕获"
-cron "20 8 * * *" then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-mi-community-checkin.js?v=sso-20261202", "mode=cron") with timeout=120, tag="小米社区每日签到"
-generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-mi-community-checkin.js?v=sso-20261202", "mode=manual") with timeout=120, tag="小米社区手动签到"
-generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-mi-community-checkin.js?v=sso-20261202", "mode=notify-test") with timeout=10, tag="小米社区通知测试"
+response if ${url} ~= /^https:\/\/api\.vip\.miui\.com(?::443)?\/mtop\/planet\/wechat\/(?:userinfo|checkin\/mypagedata|member\/addCommunityGrowUpPointByActionV2)(?:\?.*)?$/ && ${response.status} == 200 then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-mi-community-checkin.js?v=features-20261202", "mode=capture") with requires_body=true, timeout=5, tag="小米社区凭证捕获"
+cron "20 8 * * *" then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-mi-community-checkin.js?v=features-20261202", "mode=cron") with timeout=120, tag="小米社区每日签到"
+generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-mi-community-checkin.js?v=features-20261202", "mode=manual") with timeout=120, tag="小米社区手动签到"
+generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-mi-community-checkin.js?v=features-20261202", "mode=notify-test") with timeout=10, tag="小米社区通知测试"
 request if ${url} ~= /^https:\/\/api\.tuhu\.cn\/[Uu]ser\/(?:GetInternalCenterInfo|GetMemberSignInInfoAsync|SelectUserIntegralByUserId)(?:[?#]|$)/ then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/tuhu.js") with requires_body=false, timeout=10, tag="途虎凭证捕获"
 cron "17 7 * * *" then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/tuhu.js") with timeout=60, tag="途虎每日签到"
 generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/tuhu.js") with timeout=60, tag="途虎手动签到"
 request if ${url} ~= /^https:\/\/m(?:xx)?\.client\.10010\.com\/(?:mobileserviceimportant\/home\/queryUserInfoSeven|servicequerybusiness\/operationservice\/(?:queryOcsPackageFlowLeftContentRevisedInJune|remainingQueryWebDiskTab))(?:[?]|$)/ then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/Loon/scripts/ChinaUnicomCapture.js") with requires_body=false, timeout=10, tag="联通Cookie获取"
 
-request if ${url} ~= /^https:\/\/wx\.10086\.cn(?::443)?\/qwhdhub\/(?:api\/mark\/|qwhdmark\/)/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=sso-20261202", "mode=capture") with requires_body=false, timeout=5, tag="移动签到请求捕获"
-response if ${url} ~= /^https:\/\/wx\.10086\.cn(?::443)?\/qwhdhub\/(?:api\/mark\/|qwhdmark\/)/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=sso-20261202", "mode=capture") with requires_body=true, timeout=5, tag="移动签到响应捕获"
-cron "35 8,9,12 * * *" then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=sso-20261202", "mode=cron") with timeout=60, tag="移动每日签到"
-generic then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=sso-20261202", "mode=manual") with timeout=60, tag="移动手动签到"
-generic then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=sso-20261202", "mode=notify-test") with timeout=10, tag="移动通知测试"
-generic then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=sso-20261202", "mode=diagnose") with timeout=10, tag="移动捕获诊断"
+request if ${url} ~= /^https:\/\/wx\.10086\.cn(?::443)?\/qwhdhub\/(?:api\/mark\/|qwhdmark\/)/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=features-20261202", "mode=capture") with requires_body=false, timeout=5, tag="移动签到请求捕获"
+response if ${url} ~= /^https:\/\/wx\.10086\.cn(?::443)?\/qwhdhub\/(?:api\/mark\/|qwhdmark\/)/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=features-20261202", "mode=capture") with requires_body=true, timeout=5, tag="移动签到响应捕获"
+cron "35 8,9,12 * * *" then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=features-20261202", "mode=cron") with timeout=60, tag="移动每日签到"
+generic then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=features-20261202", "mode=manual") with timeout=60, tag="移动手动签到"
+generic then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=features-20261202", "mode=notify-test") with timeout=10, tag="移动通知测试"
+generic then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=features-20261202", "mode=diagnose") with timeout=10, tag="移动捕获诊断"
 
 
 request if ${url} ~= /^https:\/\/drive-member\.quark\.cn\/1\/clouddrive\/capacity\/growth\/(info|sign)(?:\?|$)/ then script("https://proxy.231127.xyz:8443/scripts/quark/QuarkSign.js?v=bf77e8e317", "mode=capture") with requires_body=false, timeout=5, tag="夸克登录捕获"
@@ -33,6 +33,10 @@ cron "10 8 * * *" then script("https://proxy.231127.xyz:8443/scripts/quark/Quark
 generic then script("https://proxy.231127.xyz:8443/scripts/quark/QuarkSign.js?v=bf77e8e317", "mode=manual") with timeout=60, tag="夸克手动检查"
 generic then script("https://proxy.231127.xyz:8443/scripts/quark/QuarkSign.js?v=bf77e8e317", "mode=notify-test") with timeout=10, tag="夸克通知测试"
 request if ${url} ~= /^https:\/\/m(?:xx)?\.client\.10010\.com\/(?:mobileserviceimportant\/home\/queryUserInfoSeven|servicequerybusiness\/operationservice\/(?:queryOcsPackageFlowLeftContentRevisedInJune|remainingQueryWebDiskTab))(?:[?]|$)/ then script("https://proxy.231127.xyz:8443/scripts/unicom/ChinaUnicomCapture.js?v=6") with requires_body=false, timeout=10, tag="联通Cookie获取"
+
+generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-cmcc-checkin.js?v=features-20261202", "mode=inspect") with timeout=120, tag="移动只读状态检查"
+
+generic then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-mi-community-checkin.js?v=features-20261202", "mode=inspect") with timeout=120, tag="小米社区只读状态检查"
 
 [Mitm]
 hostname=pingxin-api.samaliong.top,api.vip.miui.com,api.tuhu.cn,m.client.10010.com,mxx.client.10010.com,wx.10086.cn,drive-member.quark.cn

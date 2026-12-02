@@ -184,7 +184,10 @@
   }
   let current;
   function api(path, body) {
-    if (![STATE, SIGN].includes(path))
+    if (
+      ![STATE, SIGN].includes(path) &&
+      !/^mark31\/taskAward\/[A-Za-z0-9_-]{1,64}$/.test(path)
+    )
       return Promise.reject(new Error("接口不在签到白名单"));
     const headers = Object.assign({}, current.headers || {}, {
       Cookie: current.cookie,
@@ -411,6 +414,78 @@
     };
     write("gzd_cmcc_renewal_status", "已兑换新会话，等待签到状态核验");
   }
+  function awardList(page) {
+    const list = page && page.data && page.data.taskAwardChance;
+    return Array.isArray(list)
+      ? list.filter((x) => x && /^[A-Za-z0-9_-]{1,64}$/.test(String(x.id)))
+      : [];
+  }
+  function accountKey() {
+    const s = json(read(SSO), {});
+    return s.template && s.template.userCheckId
+      ? hash(String(s.template.userCheckId))
+      : null;
+  }
+  async function claimFreeAwards(page) {
+    const offers = awardList(page),
+      account = accountKey();
+    if (!offers.length) return "当前无可领取的累计签到奖励。";
+    if (!enabled("claim_awards", true))
+      return "发现 " + offers.length + " 项待领奖励，自动领取已关闭。";
+    if (!account) return "发现待领奖励；待捕获账号级登录信息后再自动领取。";
+    const ledgerKey = "gzd_cmcc_awards_" + account,
+      ledger = json(read(ledgerKey), {}),
+      lines = [];
+    // Only server-listed cumulative check-in rewards. No lotteries or purchases.
+    for (const offer of offers
+      .filter((x) => x.taskType === "accumulate")
+      .slice(0, 3)) {
+      const id = String(offer.id),
+        key = day() + ":" + id;
+      if (ledger[key]) {
+        lines.push("奖励 " + id + " 本日已处理，未重放");
+        continue;
+      }
+      ledger[key] = "pending";
+      write(ledgerKey, ledger);
+      try {
+        const reply = await api("mark31/taskAward/" + id, {});
+        const checked = await api(STATE, {});
+        if (awardList(checked).some((x) => String(x.id) === id))
+          throw Error("领取后仍在待领清单");
+        ledger[key] = "verified";
+        const name =
+          reply.data && typeof reply.data.prizeName === "string"
+            ? reply.data.prizeName.slice(0, 60)
+            : "累计签到奖励";
+        lines.push(name + "：领取后已从待领清单移除");
+      } catch (_) {
+        ledger[key] = "uncertain";
+        lines.push("奖励 " + id + " 未确认，本日不自动重复提交");
+      }
+      write(ledgerKey, ledger);
+    }
+    const prune = Object.fromEntries(
+      Object.entries(ledger).filter(([k]) => k.startsWith(day() + ":")),
+    );
+    write(ledgerKey, prune);
+    const output = lines.join("\n") || "待领奖励类型暂不支持，未执行。";
+    write("gzd_cmcc_awards_result", output);
+    return output;
+  }
+  function statusSummary(page) {
+    const d = page.data || {},
+      u = d.userinfo || {};
+    return (
+      "今日" +
+      (signed(page, day()) ? "已签" : "未签") +
+      "\n累计签到：" +
+      (u.accumulateTimes === undefined ? "未知" : u.accumulateTimes) +
+      "天\n待领奖励：" +
+      awardList(page).length +
+      "项"
+    );
+  }
   async function run() {
     if (!enabled("enabled", true)) {
       if (manual) notice("自动签到已关闭", "请在 BoxJS 开启中国移动签到");
@@ -463,6 +538,12 @@
         }
       }
       const already = signed(page, date);
+      write("gzd_cmcc_status_summary", statusSummary(page));
+      if (mode("inspect")) {
+        notice("移动状态检查（只读）", statusSummary(page), true);
+        return;
+      }
+
       write(KEY, current);
       write(CANDIDATE, "");
       write("gzd_cmcc_capture_at", current.capturedAt);
@@ -472,7 +553,8 @@
         result(
           "success",
           "今日已签到（已核验）",
-          "服务端已确认今日签到，未重复提交。",
+          "服务端已确认今日签到，未重复提交。\n" +
+            (await claimFreeAwards(page)),
         );
         return;
       }
@@ -501,13 +583,14 @@
       }
       write(KEY, current);
       write(LEDGER, { day: date, state: "verified" });
+      const awardSummary = await claimFreeAwards(await api(STATE, {}));
       const noPrize = response && response.status === "PRIZE_NO_CONFIG";
       result(
         "success",
         "签到成功（已核验）",
-        noPrize
-          ? "今日签到已确认；活动返回未配置对应奖品，不代表签到失败。"
-          : "复查签到状态为已签到；未执行领奖或其他任务。",
+        (noPrize ? "今日签到已确认，未配置单日奖品。" : "今日签到已确认。") +
+          "\n" +
+          awardSummary,
       );
     } catch (e) {
       result(

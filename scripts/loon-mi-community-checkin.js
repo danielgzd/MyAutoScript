@@ -375,6 +375,17 @@
     const growth = entity.data.find((x) => x.title === "成长值");
     return {
       signed,
+      tasks: entity.data
+        .slice(0, 12)
+        .filter((x) => x && typeof x.title === "string")
+        .map((x) => ({
+          title: x.title.slice(0, 40),
+          state: Array.isArray(x.buttons)
+            ? x.buttons
+                .map((b) => String(b.button || "").slice(0, 30))
+                .join(" / ")
+            : String(x.jumpText || "").slice(0, 40),
+        })),
       growth:
         growth && /^\d+\/\d+$/.test(String(growth.jumpText))
           ? String(growth.jumpText)
@@ -423,6 +434,15 @@
     write("gzd_mi_community_lock", { time: Date.now(), id: lockId });
     try {
       const before = pageState(await request(PAGE, "GET"));
+      const summary = before.tasks
+        .map((x) => x.title + "：" + (x.state || "无状态"))
+        .join("\n");
+      write("gzd_mi_community_task_summary", summary);
+      if (mode("inspect")) {
+        notify("inspect", "小米状态检查（只读）", summary, true);
+        return;
+      }
+
       write("gzd_mi_community_auth_state", {
         fingerprint: fingerprint(current),
         invalid: false,
