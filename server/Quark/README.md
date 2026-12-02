@@ -36,6 +36,10 @@ Python3标准库 + systemd。把 quark_sign.py 放入 /opt/quark-sign；将会�
 
 ## 本次用户实例部署
 
-最终启用的是 Mac LaunchAgent `xyz.231127.quark-sign`，北京时间每日08:10，登录时也执行一次。安装位置为用户 Library/Application Support/QuarkSign；会话文件权限600、目录700，不在仓库中。2026-12-02实际运行返回 already_signed，退出码0。美国VPS到接口的网络不稳定，相关定时器已停用，避免双重调度。
+按用户要求使用 Loon，不使用 Mac 或 VPS 执行签到。曾创建的 Mac LaunchAgent 已卸载并移出启动目录，美国 VPS 的定时器也已停用。远端 Loon 生成配置已加入夸克插件。
 
-Mac需在运行时开机并登录；睡眠错过的日历任务通常在唤醒后触发，不能保证关机期间签到。凭据失效需更新会话文件。查看任务：`launchctl print gui/$(id -u)/xyz.231127.quark-sign`；查看结果：用户 Library/Application Support/QuarkSign/result.log。停用用 launchctl bootout 卸载对应 LaunchAgents/xyz.231127.quark-sign.plist。
+插件：`https://proxy.231127.xyz:8443/scripts/quark/quark-sign.lnplugin`
+
+BoxJS订阅：`https://proxy.231127.xyz:8443/scripts/quark/quark-sign.boxjs.json`
+
+更新原有Loon远程配置，确认插件启用、MITM证书信任。打开夸克App网盘签到页获取参数，再手动执行一次“夸克每日签到”确认。每天08:10按手机本地时区执行；已签时静默，失败或签到领取成功时通知。手机后台调度及未来凭据有效期尚未验证。
