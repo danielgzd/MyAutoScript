@@ -1,0 +1,21 @@
+{
+  "id": "danielgzd.quark",
+  "name": "夸克签到",
+  "author": "danielgzd",
+  "apps": [
+    {
+      "id": "quark.capacity",
+      "name": "夸克网盘容量签到",
+      "keys": ["QuarkSignSession"],
+      "settings": [
+        {
+          "id": "QuarkSignSession",
+          "name": "登录会话（勿分享）",
+          "val": "",
+          "type": "text",
+          "desc": "由Loon请求捕获更新，包含敏感URL参数。"
+        }
+      ]
+    }
+  ]
+}
