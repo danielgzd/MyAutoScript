@@ -177,7 +177,10 @@
       "id": "gzd_tuhu",
       "name": "途虎养车",
       "script": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/tuhu.js",
-      "keys": ["tuhu_token", "tuhu_blackbox"],
+      "keys": [
+        "tuhu_token",
+        "tuhu_blackbox"
+      ],
       "settings": [
         {
           "id": "tuhu_token",
@@ -199,7 +202,9 @@
       "id": "danielgzd.unicom.cookie",
       "name": "中国联通 Cookie",
       "desc": "打开联通 App 刷新首页后自动捕获；供 Scriptable ChinaUnicom 使用。",
-      "keys": ["ChinaUnicomCookie"],
+      "keys": [
+        "ChinaUnicomCookie"
+      ],
       "settings": [
         {
           "id": "ChinaUnicomCookie",
@@ -224,7 +229,10 @@
         "gzd_cmcc_lock",
         "gzd_cmcc_notice_status",
         "gzd_cmcc_candidate",
-        "gzd_cmcc_capture_seen_at"
+        "gzd_cmcc_capture_seen_at",
+        "gzd_cmcc_sso",
+        "gzd_cmcc_sso_pending",
+        "gzd_cmcc_renewal_status"
       ],
       "settings": [
         {
@@ -275,6 +283,13 @@
           "val": "",
           "type": "text",
           "desc": "调用Loon通知API不代表手机已展示。"
+        },
+        {
+          "id": "gzd_cmcc_renewal_status",
+          "name": "自动续期状态",
+          "val": "",
+          "type": "text",
+          "desc": "需更新插件后重新进入移动签到页，捕获登录兑换响应。"
         }
       ],
       "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=20261201-cmcc2"
@@ -282,7 +297,11 @@
     {
       "id": "quark.capacity",
       "name": "夸克网盘容量签到",
-      "keys": ["QuarkSignSession", "QuarkSignEnabled", "QuarkSignLastResult"],
+      "keys": [
+        "QuarkSignSession",
+        "QuarkSignEnabled",
+        "QuarkSignLastResult"
+      ],
       "settings": [
         {
           "id": "QuarkSignSession",
