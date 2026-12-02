@@ -33,3 +33,9 @@ Python3标准库 + systemd。把 quark_sign.py 放入 /opt/quark-sign；将会�
 ## 验证范围
 
 2026-12-02 使用用户提供抓包参数，真实GET查询业务码0、当天已签到；因此未在线重复POST。POST成功40MB来自原抓包。已用模拟测试验证未签到提交、已签到跳过、未知状态停止。后续定时首次领取结果和长期凭据有效性需持续运行确认。
+
+## 本次用户实例部署
+
+最终启用的是 Mac LaunchAgent `xyz.231127.quark-sign`，北京时间每日08:10，登录时也执行一次。安装位置为用户 Library/Application Support/QuarkSign；会话文件权限600、目录700，不在仓库中。2026-12-02实际运行返回 already_signed，退出码0。美国VPS到接口的网络不稳定，相关定时器已停用，避免双重调度。
+
+Mac需在运行时开机并登录；睡眠错过的日历任务通常在唤醒后触发，不能保证关机期间签到。凭据失效需更新会话文件。查看任务：`launchctl print gui/$(id -u)/xyz.231127.quark-sign`；查看结果：用户 Library/Application Support/QuarkSign/result.log。停用用 launchctl bootout 卸载对应 LaunchAgents/xyz.231127.quark-sign.plist。
