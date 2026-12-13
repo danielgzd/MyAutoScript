@@ -17,14 +17,8 @@ const req=(name,cookie)=>({url:'https://v2ex.com/mission/daily',headers:{Cookie:
 const resp=html=>({status:200,headers:{'Content-Type':'text/html'},body:html});
 const base={gzd_v2ex_accounts:JSON.stringify([alice,bob])};
 (async()=>{
- let x=await execute({},req('Alice',secrets[0]),resp(unsigned('Alice')));assert.equal(JSON.parse(x.data.gzd_v2ex_accounts)[0].username,'Alice');assert.equal(x.calls.length,0);
- x=await execute(x.data,req('Bob',secrets[1]),resp(unsigned('Bob')));assert.equal(JSON.parse(x.data.gzd_v2ex_accounts).length,2);
- x=await execute(x.data,req('Alice',secrets[0]),resp(claimed('Alice')));assert.equal(JSON.parse(x.data.gzd_v2ex_accounts).length,2);
- let old=x.data.gzd_v2ex_accounts;
- x=await execute(x.data,{...req('Alice',secrets[0]),url:'https://evil.test/mission/daily'},resp(unsigned('Mallory')));assert.equal(x.data.gzd_v2ex_accounts,old);
- x=await execute(x.data,req('Alice',secrets[0]),resp('<!doctype html><a href="/member/Other">Other</a><p>请登录</p>'));assert.equal(x.data.gzd_v2ex_accounts,old);
- x=await execute(x.data,req('Alice',secrets[0]),{status:403,headers:{},body:unsigned('Alice')});assert.equal(x.data.gzd_v2ex_accounts,old);
- x=await execute(x.data,req('Alice',secrets[0]),{status:200,headers:{'Content-Type':'application/javascript'},body:'console.log("static")'});assert.equal(x.data.gzd_v2ex_accounts,old);
+ let x;
+ for (const response of [null,resp(unsigned('Alice')),{status:304,headers:{},body:''}]) { x=await execute(base,req('Alice',secrets[0]),response);assert.deepEqual(x.data,base);assert.equal(x.calls.length,0);assert.equal(x.notices.length,0); }
  const state={Alice:false,Bob:false};let submits=0;
  function server(o,cb){const user=o.headers.Cookie.includes(secrets[0])?'Alice':'Bob';assert(o.headers.Cookie.includes(user==='Alice'?secrets[0]:secrets[1]));if(o.url.includes('/redeem?')){submits++;state[user]=true;return cb(null,{status:302,headers:{Location:'/mission/daily'}},'');}cb(null,{status:200,headers:{}},state[user]?claimed(user):unsigned(user));}
  x=await execute(base,null,null,server,'mode=cron');assert.equal(submits,2);assert.equal(JSON.parse(x.data.gzd_v2ex_state).alice.status,'verified');assert.equal(JSON.parse(x.data.gzd_v2ex_state).bob.status,'verified');
@@ -40,10 +34,7 @@ const base={gzd_v2ex_accounts:JSON.stringify([alice,bob])};
  x=await execute({...base,gzd_v2ex:JSON.stringify({enabled:false})});assert.equal(x.calls.length,0);
  x=await execute(base,null,null,null,'mode=notify-test');assert.equal(x.calls.length,0);assert(x.notices.length);
  x=await execute();assert.equal(x.calls.length,0);assert(x.notices.length);
- x=await execute({},req('Alice',secrets[0]));assert(x.data.gzd_v2ex_request_seen_at);assert(!x.data.gzd_v2ex_accounts);
- x=await execute({},req('Alice',secrets[0]),{status:304,headers:{},body:''});assert(x.data.gzd_v2ex_response_seen_at);assert(x.data.gzd_v2ex_capture_status.includes('304'));assert(!x.data.gzd_v2ex_accounts);
- x=await execute(base,null,null,null,'mode=diagnose');assert.equal(x.calls.length,0);assert(x.notices.some(n=>n.join('').includes('v2ex2')));
+ x=await execute(base,null,null,null,'mode=diagnose');assert.equal(x.calls.length,0);assert(x.notices.some(n=>n.join('').includes('v2ex3')));
  x=await execute(one,null,null,(o,cb)=>cb(null,{status:200,headers:{}},page('Alice','Daily login reward has been claimed')));assert.equal(JSON.parse(x.data.gzd_v2ex_state).alice.status,'verified');assert.equal(x.calls.length,1);
- console.log('Capture diagnostics checks passed: request hit, cached response, no-secret manual diagnostics, English claimed marker');
- console.log('18 V2EX groups passed: multi-account capture/update, HTML-only and host guards, per-account cookies, independent failures, identity mismatch, dedup, enable/remove, uncertain claims, redirect guard, notifications and privacy');
+ console.log('V2EX v3 regression passed: HTTP pass-through, existing-account daily claims, identity checks, independent failures, dedup, deletion, redirect guard, privacy');
 })();

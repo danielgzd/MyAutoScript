@@ -225,7 +225,7 @@
     {
       "id": "gzd_v2ex",
       "name": "V2EX 多账号每日签到",
-      "desc": "分别网页登录账号并进入每日奖励页即可自动捕获Cookie，凭证只保存在Loon本机。",
+      "desc": "登录兼容模式：已移除V2EX网页拦截及HTTPS解密，自动捕获已停用；保留已保存账号的定时签到。",
       "keys": [
         "gzd_v2ex",
         "gzd_v2ex_accounts",
@@ -279,7 +279,7 @@
           "name": "最近捕获状态",
           "val": "",
           "type": "text",
-          "desc": "打开https://v2ex.com/mission/daily。需要Loon插件、MitM证书启用且受信任。"
+          "desc": "历史诊断记录。本版本已停用网页捕获，不再需要为V2EX启用MitM。"
         },
         {
           "id": "gzd_v2ex_last_result",
@@ -293,24 +293,24 @@
           "name": "最近网页请求命中",
           "val": "",
           "type": "text",
-          "desc": "自动更新。一直为空时先检查Loon是否加载了V2EX捕获规则、脚本开关和MitM。"
+          "desc": "历史诊断记录。本版本已停用网页捕获，不再需要为V2EX启用MitM。"
         },
         {
           "id": "gzd_v2ex_response_seen_at",
           "name": "最近网页响应命中",
           "val": "",
           "type": "text",
-          "desc": "自动更新。一直为空时先检查Loon是否加载了V2EX捕获规则、脚本开关和MitM。"
+          "desc": "历史诊断记录。本版本已停用网页捕获，不再需要为V2EX启用MitM。"
         },
         {
           "id": "gzd_v2ex_capture_diagnostic",
           "name": "捕获诊断（无Cookie值）",
           "val": "",
           "type": "text",
-          "desc": "自动更新。一直为空时先检查Loon是否加载了V2EX捕获规则、脚本开关和MitM。"
+          "desc": "历史诊断记录。本版本已停用网页捕获，不再需要为V2EX启用MitM。"
         }
       ],
-      "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261213-v2ex2"
+      "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261213-v2ex3"
     }
   ],
   "icon": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/assets/xingshu.png",
