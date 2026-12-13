@@ -223,135 +223,70 @@
       ]
     },
     {
-      "id": "gzd_cmcc",
-      "name": "中国移动每日签到",
-      "desc": "中国移动App签到页；Cookie从请求和响应配对捕获，首次捕获后无需每天打开App。仅签到与必要查询。",
+      "id": "gzd_v2ex",
+      "name": "V2EX 多账号每日签到",
+      "desc": "分别网页登录账号并进入每日奖励页即可自动捕获Cookie，凭证只保存在Loon本机。",
       "keys": [
-        "gzd_cmcc",
-        "gzd_cmcc_credentials",
-        "gzd_cmcc_capture_at",
-        "gzd_cmcc_capture_status",
-        "gzd_cmcc_last_result",
-        "gzd_cmcc_ledger",
-        "gzd_cmcc_lock",
-        "gzd_cmcc_notice_status",
-        "gzd_cmcc_candidate",
-        "gzd_cmcc_capture_seen_at",
-        "gzd_cmcc_sso",
-        "gzd_cmcc_sso_pending",
-        "gzd_cmcc_renewal_status",
-        "gzd_cmcc_awards_result",
-        "gzd_cmcc_status_summary"
+        "gzd_v2ex",
+        "gzd_v2ex_accounts",
+        "gzd_v2ex_state",
+        "gzd_v2ex_lock",
+        "gzd_v2ex_account_summary",
+        "gzd_v2ex_capture_status",
+        "gzd_v2ex_last_result"
       ],
       "settings": [
         {
-          "id": "@gzd_cmcc.enabled",
-          "name": "启用自动签到",
+          "id": "@gzd_v2ex.enabled",
+          "name": "启用多账号自动签到",
           "val": true,
           "type": "boolean",
-          "desc": "每天08:35执行，09:35、12:35补查，按设备本地时间；Loon需要保持启用。"
+          "desc": "每天08:40执行，12:40补查，按设备本地时区；已核验成功账号当天自动跳过。"
         },
         {
-          "id": "@gzd_cmcc.notifications",
+          "id": "@gzd_v2ex.notifications",
           "name": "结果通知",
           "val": true,
           "type": "boolean",
-          "desc": "成功、失败和缺凭证均通知；定时任务相同结果当天去重。"
+          "desc": "汇总每个账号的结果；定时任务相同通知当天去重。"
         },
         {
-          "id": "gzd_cmcc_capture_seen_at",
-          "name": "最近捕获规则命中时间",
+          "id": "gzd_v2ex_account_summary",
+          "name": "已捕获账号与启停状态",
           "val": "",
           "type": "text",
-          "desc": "为空说明规则尚未触发：检查插件是否更新启用、MitM证书以及是否进入对应签到页。"
+          "desc": "自动更新，不包含Cookie。"
         },
         {
-          "id": "gzd_cmcc_capture_status",
-          "name": "凭证捕获状态",
+          "id": "@gzd_v2ex.disabled_accounts",
+          "name": "暂停账号（用户名）",
           "val": "",
           "type": "text",
-          "desc": "需要在中国移动App登录后进入签到页，获取QWHD_SESSION_TOKEN。"
+          "desc": "填V2EX用户名，多个用逗号分隔。留空启用全部账号。"
         },
         {
-          "id": "gzd_cmcc_capture_at",
-          "name": "最近捕获时间",
+          "id": "@gzd_v2ex.delete_accounts",
+          "name": "移除本机账号（用户名）",
           "val": "",
           "type": "text",
-          "desc": "凭证仅保存在Loon本机，不需要分享Cookie。"
+          "desc": "填用户名后运行一次手动签到，删除其本机Cookie和状态；不会删除网站账号，处理后此栏自动清空。"
         },
         {
-          "id": "gzd_cmcc_last_result",
-          "name": "最近签到结果",
+          "id": "gzd_v2ex_capture_status",
+          "name": "最近捕获状态",
           "val": "",
           "type": "text",
-          "desc": "签到后复查状态，不能仅凭HTTP200或奖品提示判断成功。"
+          "desc": "打开https://v2ex.com/mission/daily。需要Loon插件、MitM证书启用且受信任。"
         },
         {
-          "id": "gzd_cmcc_notice_status",
-          "name": "最近通知提交状态",
+          "id": "gzd_v2ex_last_result",
+          "name": "各账号最近签到结果",
           "val": "",
           "type": "text",
-          "desc": "调用Loon通知API不代表手机已展示。"
-        },
-        {
-          "id": "gzd_cmcc_renewal_status",
-          "name": "自动续期状态",
-          "val": "",
-          "type": "text",
-          "desc": "需更新插件后重新进入移动签到页，捕获登录兑换响应。"
-        },
-        {
-          "id": "@gzd_cmcc.claim_awards",
-          "name": "领取已达标累计签到奖励",
-          "type": "boolean",
-          "val": true,
-          "desc": "仅服务端列出的accumulate类型；单轮最多3项；无付费或抽奖。"
-        },
-        {
-          "id": "gzd_cmcc_awards_result",
-          "name": "领奖结果",
-          "type": "text",
-          "val": ""
-        },
-        {
-          "id": "gzd_cmcc_status_summary",
-          "name": "签到汇总",
-          "type": "text",
-          "val": ""
+          "desc": "每账号独立核验；失败不影响其他账号。"
         }
       ],
-      "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-checkin.js?v=20261201-cmcc2"
-    },
-    {
-      "id": "quark.capacity",
-      "name": "夸克网盘容量签到",
-      "keys": [
-        "QuarkSignSession",
-        "QuarkSignEnabled",
-        "QuarkSignLastResult"
-      ],
-      "settings": [
-        {
-          "id": "QuarkSignSession",
-          "name": "登录会话（勿分享）",
-          "val": "",
-          "type": "text",
-          "desc": "由Loon请求捕获更新，包含敏感URL参数。"
-        },
-        {
-          "id": "QuarkSignEnabled",
-          "name": "启用夸克自动签到",
-          "val": true,
-          "type": "boolean",
-          "desc": "每日08:10，手机本地时间。关闭不影响手动检查。"
-        },
-        {
-          "id": "QuarkSignLastResult",
-          "name": "最近结果",
-          "val": "",
-          "type": "text"
-        }
-      ]
+      "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261212-v2ex1"
     }
   ],
   "icon": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/assets/xingshu.png",

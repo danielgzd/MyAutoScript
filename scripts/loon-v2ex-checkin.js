@@ -1,0 +1,163 @@
+/** 星枢 V2EX 多账号签到。仅领取每日登录奖励。凭证仅保存在 Loon 本机。 */
+(function () {
+  'use strict';
+  const VERSION = 'v2ex1', KEY = 'gzd_v2ex_accounts', STATE = 'gzd_v2ex_state';
+  const store = typeof $persistentStore !== 'undefined' ? $persistentStore : null;
+  const read = k => store ? store.read(k) : null;
+  function write(k, v) { if (!store || !store.write(typeof v === 'string' ? v : JSON.stringify(v), k)) throw new Error('本机存储失败'); }
+  function parse(s, fallback) { try { const v = JSON.parse(s); return v === null ? fallback : v; } catch (_) { return fallback; } }
+  function config(k, fallback) { const c = parse(read('gzd_v2ex'), {}); return c[k] === undefined ? fallback : c[k]; }
+  function enabled(k, fallback) { return [true, 1, 'true', '1'].includes(config(k, fallback)); }
+  function lower(h) { return Object.fromEntries(Object.entries(h || {}).map(([k, v]) => [k.toLowerCase(), v])); }
+  function hash(s) { let n = 2166136261; for (let i = 0; i < s.length; i++) n = Math.imul(n ^ s.charCodeAt(i), 16777619); return (n >>> 0).toString(16); }
+  const day = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  const arg = typeof $argument === 'string' ? $argument : '';
+  const mode = s => new RegExp('(?:^|&)mode=' + s + '(?:&|$)').test(arg);
+  const manual = typeof $request === 'undefined' && !mode('cron') && !mode('capture');
+  const accountId = name => name.toLowerCase();
+  const names = key => String(config(key, '')).split(/[,，;；\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+  function origin(url) { const m = /^https:\/\/(www\.)?v2ex\.com(?::443)?(?:\/|$)/i.exec(url || ''); return m ? 'https://' + (m[1] ? 'www.' : '') + 'v2ex.com' : ''; }
+  function notify(title, text, force) {
+    console.log('[V2EX] ' + title + '：' + text);
+    if (!force && !enabled('notifications', true)) return;
+    const k = 'gzd_v2ex_notice_' + hash(title + text);
+    if (!force && !manual && read(k) === day()) return;
+    if (typeof $notification !== 'undefined' && typeof $notification.post === 'function') {
+      try { $notification.post('V2EX 多账号签到', title, text); write(k, day()); } catch (_) { console.log('[V2EX] 通知提交失败'); }
+    }
+  }
+  function username(html) {
+    const top = /<div\b[^>]*\bid=["']Top["'][^>]*>([\s\S]*?)(?:<div\b[^>]*\bid=["'](?:Wrapper|Main)["']|$)/i.exec(html || '');
+    if (!top) return '';
+    const header = top[1];
+    const tag = /<a\b(?=[^>]*\bclass\s*=\s*["'][^"']*\btop\b[^"']*["'])(?=[^>]*\bhref\s*=\s*["'](?:https:\/\/(?:www\.)?v2ex\.com)?\/member\/([A-Za-z0-9_-]{1,64})["'])[^>]*>/i.exec(header);
+    if (tag) return tag[1];
+    if (/\/signout\?/.test(header)) {
+      const m = /href=["'](?:https:\/\/(?:www\.)?v2ex\.com)?\/member\/([A-Za-z0-9_-]{1,64})["']/i.exec(header); if (m) return m[1];
+    }
+    return '';
+  }
+  function cookiePairs(s) {
+    const c = {};
+    for (const p of String(s || '').split(';')) { const i = p.indexOf('='); if (i > 0) c[p.slice(0, i).trim()] = p.slice(i + 1).trim(); }
+    return c;
+  }
+  function mergeCookies(cookie, headers) {
+    const c = cookiePairs(cookie), h = lower(headers), raw = h['set-cookie'];
+    for (const value of Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : []) {
+      for (const part of String(value).split(/\r?\n|,(?=\s*[^\s=;,]+=)/)) {
+        const first = part.trim().split(';')[0], i = first.indexOf('='); if (i < 1) continue;
+        const k = first.slice(0, i), v = first.slice(i + 1);
+        if (!/^[A-Za-z0-9_.-]+$/.test(k)) continue;
+        if (!v || /;\s*max-age\s*=\s*0\s*(;|$)/i.test(part)) delete c[k]; else c[k] = v;
+      }
+    }
+    return Object.entries(c).map(([k, v]) => k + '=' + v).join('; ');
+  }
+  function accounts() { const list = parse(read(KEY), []); return Array.isArray(list) ? list.filter(x => x && /^[A-Za-z0-9_-]{1,64}$/.test(x.username || '') && origin(x.origin + '/') === x.origin && typeof x.cookie === 'string' && x.cookie) : []; }
+  function summary(list) {
+    const disabled = names('disabled_accounts');
+    write('gzd_v2ex_account_summary', list.length ? list.map(x => x.username + (disabled.includes(accountId(x.username)) ? '（暂停）' : '（启用）') + ' · 最近捕获 ' + x.capturedAt).join('\n') : '尚未捕获账号');
+  }
+  function capture() {
+    const base = origin($request.url); if (!base) return;
+    if (typeof $response === 'undefined' || Number($response.status || $response.statusCode) !== 200) return;
+    const html = typeof $response.body === 'string' ? $response.body : '';
+    const contentType = String(lower($response.headers)['content-type'] || '');
+    if (!/text\/html/i.test(contentType) && !/<(?:html|!doctype)/i.test(html)) return;
+    write('gzd_v2ex_capture_status', VERSION + ' 已命中 HTML，等待已登录页面');
+    const name = username(html);
+    if (!name) { write('gzd_v2ex_capture_status', '页面未识别到登录用户名，未覆盖已有账号；请进入每日奖励页'); return; }
+    const h = lower($request.headers), cookie = mergeCookies(h.cookie, $response.headers);
+    if (!cookie || cookie.length > 24000) { write('gzd_v2ex_capture_status', '已登录页面未取得有效 Cookie，请检查捕获规则'); return; }
+    const list = accounts(), id = accountId(name), i = list.findIndex(x => accountId(x.username) === id), old = i < 0 ? null : list[i];
+    const value = { username: name, origin: base, cookie, ua: typeof h['user-agent'] === 'string' ? h['user-agent'] : '', capturedAt: new Date().toISOString() };
+    if (i < 0) list.push(value); else list[i] = value;
+    write(KEY, list); summary(list); write('gzd_v2ex_capture_status', '已自动捕获 ' + name + '；共 ' + list.length + ' 个账号');
+    if (!old || old.cookie !== cookie) notify('账号凭证已更新', name + '，共 ' + list.length + ' 个账号；Cookie 仅保存在本机。');
+  }
+  function stateOf(html, account) {
+    const actual = username(html);
+    if (!actual) throw new Error(/登录|sign in|signin/i.test(html) ? '登录态已失效，请重新登录此账号捕获' : '未识别到账号，可能遇到验证页面；请在浏览器正常访问后再试');
+    if (accountId(actual) !== accountId(account.username)) throw new Error('返回用户名与保存账号不一致，已阻止签到');
+    const signed = /每日登录奖励已领取|已成功领取每日登录奖励\s*\d*\s*铜币|你已经领取过今天的登录奖励/.test(html);
+    const once = /\/mission\/daily\/redeem\?once=(\d+)/.exec(html);
+    if (!signed && !once) throw new Error('每日奖励页格式变化，未提交签到');
+    return { signed, once: once ? once[1] : null };
+  }
+  let deadline;
+  async function request(account, path, redirects) {
+    if (!/^\/mission\/daily(?:\/redeem\?once=\d+)?$/.test(path)) throw new Error('接口不在每日签到白名单');
+    if (Date.now() + 2500 > deadline) throw new Error('本轮执行时间不足，等待下次定时任务');
+    const response = await new Promise((resolve, reject) => {
+      const headers = { Cookie: account.cookie, accept: 'text/html,application/xhtml+xml', referer: account.origin + '/mission/daily' };
+      if (account.ua) headers['user-agent'] = account.ua;
+      $httpClient.get({ url: account.origin + path, headers, timeout: Math.min(12000, deadline - Date.now() - 1000), 'auto-cookie': false, 'auto-redirect': false }, (err, r, body) => {
+        if (err) return reject(new Error('网络错误或超时；本轮未重放领取请求'));
+        if (!r) return reject(new Error('未收到有效响应'));
+        resolve({ status: Number(r.status || r.statusCode), headers: r.headers || {}, html: typeof body === 'string' ? body : '' });
+      });
+    });
+    account.cookie = mergeCookies(account.cookie, response.headers);
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const to = String(lower(response.headers).location || '');
+      if (redirects >= 2) throw new Error('重定向过多，未继续');
+      if (/^\/signin(?:[?]|$)/.test(to) || /\/signin(?:[?]|$)/.test(to)) throw new Error('登录态已失效，请重新登录此账号捕获');
+      const targetBase = origin(to);
+      const relative = targetBase ? to.slice(targetBase.length) : to;
+      if (targetBase && targetBase !== account.origin) throw new Error('站点跳转到其他主机，请在目标主机重新捕获此账号');
+      if (relative !== '/mission/daily') throw new Error('非预期跳转，未继续请求');
+      return request(account, relative, redirects + 1);
+    }
+    if (response.status !== 200) throw new Error('HTTP ' + response.status + '；请在浏览器确认登录及站点验证状态');
+    return response.html;
+  }
+  async function checkOne(account, ledger) {
+    const id = accountId(account.username), date = day(), before = stateOf(await request(account, '/mission/daily', 0), account);
+    if (before.signed) { ledger[id] = { day: date, status: 'verified', at: new Date().toISOString() }; return '今日已签到（已核验）'; }
+    const prior = ledger[id];
+    if (prior && prior.day === date && prior.status === 'uncertain' && prior.once === before.once) throw new Error('上次结果未确认且令牌未更新，本轮不重复提交');
+    ledger[id] = { day: date, status: 'uncertain', once: before.once, at: new Date().toISOString() }; write(STATE, ledger);
+    let redeem, error;
+    try { redeem = await request(account, '/mission/daily/redeem?once=' + before.once, 0); } catch (e) { error = e; }
+    let verified = false;
+    try { verified = stateOf(await request(account, '/mission/daily', 0), account).signed; } catch (e) { error = error || e; }
+    if (!verified && redeem) { try { verified = stateOf(redeem, account).signed; } catch (_) {} }
+    if (!verified) throw error || new Error('服务端尚未确认签到成功，已保留待确认状态');
+    ledger[id] = { day: date, status: 'verified', at: new Date().toISOString() }; return '签到成功（已核验）';
+  }
+  async function run() {
+    const lock = parse(read('gzd_v2ex_lock'), {});
+    if (lock.time && Date.now() - lock.time < 300000) { if (manual) notify('已有任务执行中', '本轮未重复启动'); return; }
+    let list = accounts(), ledger = parse(read(STATE), {});
+    const remove = names('delete_accounts');
+    if (remove.length) {
+      list = list.filter(x => !remove.includes(accountId(x.username))); for (const id of remove) delete ledger[id];
+      write(KEY, list); write(STATE, ledger); const c = parse(read('gzd_v2ex'), {}); c.delete_accounts = ''; write('gzd_v2ex', c);
+    }
+    summary(list);
+    if (!enabled('enabled', true)) { if (manual) notify('自动签到已关闭', '请在 BoxJS 开启 V2EX 自动签到'); return; }
+    if (!list.length) { notify('尚未获取账号', '在 Safari 分别登录 V2EX 账号并打开每日奖励页，凭证会自动保存。'); return; }
+    const id = Date.now() + ':' + Math.random(); write('gzd_v2ex_lock', { id, time: Date.now() }); deadline = Date.now() + 240000;
+    const results = [], disabled = names('disabled_accounts'); let failure = false;
+    try {
+      for (const account of list) {
+        const key = accountId(account.username);
+        if (disabled.includes(key)) { results.push(account.username + '：已暂停'); continue; }
+        if (!manual && ledger[key] && ledger[key].day === day() && ledger[key].status === 'verified') { results.push(account.username + '：今日已有成功记录'); continue; }
+        try { results.push(account.username + '：' + await checkOne(account, ledger)); }
+        catch (e) { failure = true; results.push(account.username + '：' + (e && e.message || '执行失败')); }
+        // Merge just this account, preserving accounts concurrently captured by another script.
+        const live = accounts(), i = live.findIndex(x => accountId(x.username) === key);
+        if (i >= 0 && live[i].capturedAt === account.capturedAt) { live[i] = account; write(KEY, live); }
+        write(STATE, ledger);
+      }
+      write('gzd_v2ex_last_result', { at: new Date().toISOString(), day: day(), status: failure ? 'partial_or_failure' : 'success', results });
+      notify(failure ? '部分账号失败或未确认' : '账号签到检查完成', results.join('\n'));
+    } finally { if (parse(read('gzd_v2ex_lock'), {}).id === id) write('gzd_v2ex_lock', ''); }
+  }
+  if (typeof $request !== 'undefined') { try { capture(); } catch (_) { console.log('[V2EX] 凭证捕获未完成'); } $done({}); }
+  else if (mode('notify-test')) { notify('通知测试', '仅测试 Loon 通知，不执行签到。', true); $done(); }
+  else if (mode('capture')) { notify('自动捕获入口', '在浏览器登录账号并打开 V2EX 每日奖励页，脚本会自动按用户名保存。'); $done(); }
+  else run().catch(() => notify('初始化失败', '请检查 Loon 本机存储及脚本运行状态')).finally(() => $done());
+})();
