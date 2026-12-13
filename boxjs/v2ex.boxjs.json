@@ -14,7 +14,10 @@
         "gzd_v2ex_lock",
         "gzd_v2ex_account_summary",
         "gzd_v2ex_capture_status",
-        "gzd_v2ex_last_result"
+        "gzd_v2ex_last_result",
+        "gzd_v2ex_request_seen_at",
+        "gzd_v2ex_response_seen_at",
+        "gzd_v2ex_capture_diagnostic"
       ],
       "settings": [
         {
@@ -65,9 +68,30 @@
           "val": "",
           "type": "text",
           "desc": "每账号独立核验；失败不影响其他账号。"
+        },
+        {
+          "id": "gzd_v2ex_request_seen_at",
+          "name": "最近网页请求命中",
+          "val": "",
+          "type": "text",
+          "desc": "自动更新。一直为空时先检查Loon是否加载了V2EX捕获规则、脚本开关和MitM。"
+        },
+        {
+          "id": "gzd_v2ex_response_seen_at",
+          "name": "最近网页响应命中",
+          "val": "",
+          "type": "text",
+          "desc": "自动更新。一直为空时先检查Loon是否加载了V2EX捕获规则、脚本开关和MitM。"
+        },
+        {
+          "id": "gzd_v2ex_capture_diagnostic",
+          "name": "捕获诊断（无Cookie值）",
+          "val": "",
+          "type": "text",
+          "desc": "自动更新。一直为空时先检查Loon是否加载了V2EX捕获规则、脚本开关和MitM。"
         }
       ],
-      "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261212-v2ex1"
+      "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261213-v2ex2"
     }
   ]
 }

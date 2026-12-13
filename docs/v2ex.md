@@ -1,6 +1,6 @@
 # V2EX 多账号签到（Loon / BoxJS）
 
-执行地址：https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261212-v2ex1
+执行地址：https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261213-v2ex2
 
 已合并进星枢综合订阅：`plugins/signin.lnplugin`、`boxjs/signin.boxjs.json`。更新原服务器上的 Loon 插件及 BoxJS 订阅即可。独立入口为 `plugins/v2ex.lnplugin`、`boxjs/v2ex.boxjs.json`，不要与综合插件重复启用。
 
@@ -26,3 +26,7 @@ BoxJS 显示已捕获用户名、捕获状态与每账号结果，不需要手�
 本机运行 `node tests/v2ex.test.js` 验证多账号隔离、捕获去重、错误响应、账号不匹配、暂停/移除、重定向和不确定结果等。部署可验证脚本托管与订阅结构；没有用户真实账号的手机端捕获及实签结果，不能声称已实签成功。
 
 移动和夸克已从综合Loon及BoxJS移除；独立插件也不再定义任务。其历史源码和设备上的旧凭证不自动删除。现有小米、瓶子、途虎、联通配置保留。V2EX不接入GitHub Actions。
+
+## v2ex2 捕获排错
+
+新增网页请求命中时间、响应状态诊断和Loon“V2EX捕获诊断”入口，不显示Cookie值。响应规则也记录登录跳转和304缓存，原有账号保留。更新Loon插件与脚本才能加载捕获规则；仅更新BoxJS不会注册Loon规则。Safari登录后刷新每日奖励页。主机名、MitM及证书需在手机上实际启用。

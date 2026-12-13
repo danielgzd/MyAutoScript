@@ -1,7 +1,7 @@
 /** 星枢 V2EX 多账号签到。仅领取每日登录奖励。凭证仅保存在 Loon 本机。 */
 (function () {
   'use strict';
-  const VERSION = 'v2ex1', KEY = 'gzd_v2ex_accounts', STATE = 'gzd_v2ex_state';
+  const VERSION = 'v2ex2', KEY = 'gzd_v2ex_accounts', STATE = 'gzd_v2ex_state';
   const store = typeof $persistentStore !== 'undefined' ? $persistentStore : null;
   const read = k => store ? store.read(k) : null;
   function write(k, v) { if (!store || !store.write(typeof v === 'string' ? v : JSON.stringify(v), k)) throw new Error('本机存储失败'); }
@@ -61,10 +61,26 @@
   }
   function capture() {
     const base = origin($request.url); if (!base) return;
-    if (typeof $response === 'undefined' || Number($response.status || $response.statusCode) !== 200) return;
+    const path = String($request.url || '').slice(base.length).split(/[?#]/)[0];
+    const document = /^\/(?:$|mission\/daily(?:\/redeem)?$|signin$|settings$|balance$)/.test(path);
+    const hasCookie = !!lower($request.headers).cookie;
+    if (typeof $response === 'undefined') {
+      if (document) {
+        write('gzd_v2ex_request_seen_at', new Date().toISOString());
+        write('gzd_v2ex_capture_status', VERSION + ' 已命中网页请求；' + (hasCookie ? '请求含 Cookie，等待页面响应' : '请求尚无 Cookie，等待正常登录'));
+      }
+      return;
+    }
+    const status = Number($response.status || $response.statusCode);
     const html = typeof $response.body === 'string' ? $response.body : '';
     const contentType = String(lower($response.headers)['content-type'] || '');
-    if (!/text\/html/i.test(contentType) && !/<(?:html|!doctype)/i.test(html)) return;
+    if (!document && !/text\/html/i.test(contentType) && !/<(?:html|!doctype)/i.test(html)) return;
+    write('gzd_v2ex_response_seen_at', new Date().toISOString());
+    write('gzd_v2ex_capture_diagnostic', { version: VERSION, host: base.replace('https://', ''), path, status, hasCookie, bodyLength: html.length, usernameRecognized: !!username(html) });
+    if (status !== 200) {
+      write('gzd_v2ex_capture_status', VERSION + ' 已命中响应 HTTP ' + status + (status === 304 ? '，请刷新每日奖励页以读取完整页面' : '；等待正常登录后的完整页面'));
+      return;
+    }
     write('gzd_v2ex_capture_status', VERSION + ' 已命中 HTML，等待已登录页面');
     const name = username(html);
     if (!name) { write('gzd_v2ex_capture_status', '页面未识别到登录用户名，未覆盖已有账号；请进入每日奖励页'); return; }
@@ -80,7 +96,7 @@
     const actual = username(html);
     if (!actual) throw new Error(/登录|sign in|signin/i.test(html) ? '登录态已失效，请重新登录此账号捕获' : '未识别到账号，可能遇到验证页面；请在浏览器正常访问后再试');
     if (accountId(actual) !== accountId(account.username)) throw new Error('返回用户名与保存账号不一致，已阻止签到');
-    const signed = /每日登录奖励已领取|已成功领取每日登录奖励\s*\d*\s*铜币|你已经领取过今天的登录奖励/.test(html);
+    const signed = /每日登录奖励已领取|已成功领取每日登录奖励\s*\d*\s*铜币|你已经领取过今天的登录奖励|daily\s+login\s+(?:bonus|reward)\s+(?:(?:has\s+been|is|already)\s+)?claimed/i.test(html);
     const once = /\/mission\/daily\/redeem\?once=(\d+)/.exec(html);
     if (!signed && !once) throw new Error('每日奖励页格式变化，未提交签到');
     return { signed, once: once ? once[1] : null };
@@ -157,6 +173,10 @@
     } finally { if (parse(read('gzd_v2ex_lock'), {}).id === id) write('gzd_v2ex_lock', ''); }
   }
   if (typeof $request !== 'undefined') { try { capture(); } catch (_) { console.log('[V2EX] 凭证捕获未完成'); } $done({}); }
+  else if (mode('diagnose')) {
+    const list = accounts(); summary(list);
+    notify('捕获诊断 ' + VERSION, '已保存账号：' + list.length + '\n最近网页请求：' + (read('gzd_v2ex_request_seen_at') || '未命中') + '\n最近网页响应：' + (read('gzd_v2ex_response_seen_at') || '未命中') + '\n' + (read('gzd_v2ex_capture_status') || '请更新并启用星枢插件、脚本及MitM，再刷新每日奖励页。'), true); $done();
+  }
   else if (mode('notify-test')) { notify('通知测试', '仅测试 Loon 通知，不执行签到。', true); $done(); }
   else if (mode('capture')) { notify('自动捕获入口', '在浏览器登录账号并打开 V2EX 每日奖励页，脚本会自动按用户名保存。'); $done(); }
   else run().catch(() => notify('初始化失败', '请检查 Loon 本机存储及脚本运行状态')).finally(() => $done());
