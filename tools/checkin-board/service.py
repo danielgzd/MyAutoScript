@@ -2,6 +2,7 @@
 import datetime as dt,hashlib,hmac,json,os,re,sqlite3,threading
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
+from contextlib import contextmanager
 UTC=dt.timezone.utc;CST=dt.timezone(dt.timedelta(hours=8))
 STATUSES={'success','already','failed','partial','unconfigured','skipped','unknown'}
 LABELS={'success':'签到成功','already':'今日已签到','failed':'签到失败','partial':'部分异常','unconfigured':'待配置','skipped':'已暂停或跳过','unknown':'结果未确认'}
@@ -32,7 +33,12 @@ class Store:
  def __init__(self,path):
   self.path=str(path);self.lock=threading.Lock()
   with self.connect() as db:db.execute('CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, task TEXT, account TEXT, at TEXT, body TEXT)');db.execute('CREATE INDEX IF NOT EXISTS event_time ON events(at)')
- def connect(self):return sqlite3.connect(self.path,timeout=20)
+ @contextmanager
+ def connect(self):
+  connection=sqlite3.connect(self.path,timeout=20)
+  try:
+   with connection:yield connection
+  finally:connection.close()
  def add(self,events,source):
   clean=[validate(e,source) for e in events]
   with self.lock,self.connect() as db:

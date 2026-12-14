@@ -35,7 +35,7 @@ class Tests(unittest.TestCase):
   server=service.ThreadingHTTPServer(('127.0.0.1',0),service.Handler);server.store=self.store;server.tokens={'loon':'fixture-loon-token'};thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();self.addCleanup(server.server_close);self.addCleanup(server.shutdown);base='http://127.0.0.1:'+str(server.server_address[1]);payload=json.dumps({'events':[event()]}).encode()
   req=urllib.request.Request(base+'/api/checkin/events',data=payload,headers={'Content-Type':'application/json'},method='POST')
   with self.assertRaises(urllib.error.HTTPError) as e:urllib.request.urlopen(req)
-  self.assertEqual(e.exception.code,401)
+  self.assertEqual(e.exception.code,401);e.exception.close()
   req.add_header('Authorization','Bearer fixture-loon-token');self.assertTrue(json.load(urllib.request.urlopen(req))['ok']);snapshot=json.load(urllib.request.urlopen(base+'/api/checkin-board'));self.assertEqual(snapshot['schema'],1);self.assertNotIn('fixture-loon-token',json.dumps(snapshot))
  def test_validation_mode_does_not_emit_success(self):
   with patch.dict(os.environ,{'CHECKIN_TASK':'github.cmcc','SIGN_MODE':'validate'},clear=True):self.assertEqual(report.github_events(),[])
