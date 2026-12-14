@@ -19,7 +19,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      SIGN_RESULT_PATH: ${{ runner.temp }}/quark-result.json
       TZ: Asia/Shanghai
       SIGN_MODE: ${{ inputs.mode || 'sign' }}
       COOKIE_QUARK: ${{ secrets.COOKIE_QUARK }}
@@ -73,6 +72,8 @@ jobs:
           key: cloud-signin-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.runtime.outputs.fingerprint }}-${{ hashFiles('tools/signin/requirements.txt') }}
       - name: 执行每日签到或只读检查
         if: steps.config.outputs.ready == 'true'
+        env:
+          SIGN_RESULT_PATH: ${{ runner.temp }}/quark-result.json
         run: python tools/signin/run.py quark "$SIGN_MODE"
 
       - name: 上报实际签到回执（不改变业务结果）
@@ -84,6 +85,7 @@ jobs:
           CHECKIN_CONFIG_READY: ${{ steps.config.outputs.ready }}
           CHECKIN_ENVIRONMENT_ONLY: 'false'
           CHECKIN_RECEIPT_PATH: ${{ runner.temp }}/checkin-receipts.json
+          SIGN_RESULT_PATH: ${{ runner.temp }}/quark-result.json
 
         run: python3 tools/checkin-board/report.py
       - name: 保留脱敏回执以便补报
