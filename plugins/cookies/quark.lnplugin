@@ -1,0 +1,9 @@
+#!name=星枢凭证 · 夸克网盘
+#!desc=仅捕获GitHub Actions所需kps/sign/vcode，不执行签到；获取后关闭。
+#!author=danielgzd
+
+[Script]
+request if ${url} ~= /^https:\/\/drive-m\.quark\.cn\/1\/clouddrive\/capacity\/growth\/(?:info|sign)(?:[?#]|$)/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-quark-actions-cookie.js?v=20261214-quark1") with requires_body=false, timeout=5, tag="夸克Actions凭证捕获"
+
+[Mitm]
+hostname=drive-m.quark.cn

@@ -2,7 +2,7 @@ name: Auto Sign Retry Guard
 
 on:
   workflow_run:
-    workflows: [Auto Sign Tasks]
+    workflows: [Auto Sign Tasks, 中国移动签到, 夸克网盘签到]
     types: [completed]
     branches: [main]
 
@@ -37,7 +37,7 @@ jobs:
               event = json.load(stream)
           run = event['workflow_run']
           repository = os.environ['GITHUB_REPOSITORY']
-          if (run['name'] != 'Auto Sign Tasks'
+          if (run['name'] not in ('Auto Sign Tasks', '中国移动签到', '夸克网盘签到')
                   or run['head_branch'] != 'main'
                   or run['repository']['full_name'] != repository
                   or run['event'] not in ('schedule', 'workflow_dispatch')):

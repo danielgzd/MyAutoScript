@@ -23,3 +23,7 @@ cron "40 8,12 * * *" then script("https://proxy.231127.xyz:8443/scripts/loon/loo
 generic then script("https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261214-v2ex6", "mode=manual") with timeout=300, tag="V2EX多账号手动签到"
 generic then script("https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261214-v2ex6", "mode=notify-test") with timeout=10, tag="V2EX通知测试"
 generic then script("https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261214-v2ex6", "mode=diagnose") with timeout=10, tag="V2EX签到诊断"
+
+# 中国移动：QxSignUp Loon适配，仅每日签到
+cron "23 8 * * *" then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-qx-signin.js?v=20261214-cmccqx1") with timeout=70, tag="中国移动每日签到"
+generic then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-qx-signin.js?v=20261214-cmccqx1") with timeout=70, tag="中国移动手动签到"

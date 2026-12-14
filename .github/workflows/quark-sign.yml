@@ -1,0 +1,75 @@
+name: 夸克网盘签到
+on:
+  schedule:
+    - cron: '50 0 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'validate仅检查配置；inspect只读；sign执行签到'
+        type: choice
+        options: [validate, inspect, sign]
+        default: validate
+permissions:
+  contents: read
+concurrency:
+  group: quark-daily-signin
+  cancel-in-progress: false
+jobs:
+  signin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Asia/Shanghai
+      SIGN_MODE: ${{ inputs.mode || 'sign' }}
+      COOKIE_QUARK: ${{ secrets.COOKIE_QUARK }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 校验源码与Loon适配测试（无需凭证）
+        run: |
+          python3 -m compileall -q tools/signin vendor
+          node --test tests/cmcc-qx-loon.test.js
+      - name: 检查凭证是否已配置
+        id: config
+        shell: python
+        run: |
+          import os
+          keys=['COOKIE_QUARK']
+          ready=all(os.environ.get(k,'').strip() for k in keys)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:print('ready='+str(ready).lower(),file=f)
+          if not ready:
+              message='待配置Secrets：'+', '.join(k for k in keys if not os.environ.get(k,'').strip())
+              print(message)
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(message+'\n本次未联网、未签到。\n')
+      - name: 识别Python环境版本
+        if: steps.config.outputs.ready == 'true'
+        id: runtime
+        env:
+          VENV_DIR: ${{ runner.temp }}/myautoscript-cloud-signin
+        run: |
+          python3 - <<'PYTHON'
+          import hashlib,os,sys
+          identity='|'.join([sys.version,os.path.realpath(sys.executable),open('/etc/os-release').read(),os.environ.get('ImageVersion',''),os.environ['VENV_DIR']])
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:print('fingerprint='+hashlib.sha256(identity.encode()).hexdigest(),file=f)
+          PYTHON
+          echo "$VENV_DIR/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache/restore@v4
+        if: steps.config.outputs.ready == 'true'
+        id: venv
+        with:
+          path: ${{ runner.temp }}/myautoscript-cloud-signin
+          key: cloud-signin-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.runtime.outputs.fingerprint }}-${{ hashFiles('tools/signin/requirements.txt') }}
+      - name: 仅缓存未命中时安装依赖
+        if: steps.config.outputs.ready == 'true' && steps.venv.outputs.cache-hit != 'true'
+        run: |
+          python3 -m venv "${{ runner.temp }}/myautoscript-cloud-signin"
+          "${{ runner.temp }}/myautoscript-cloud-signin/bin/python" -m pip install --disable-pip-version-check -r tools/signin/requirements.txt
+      - uses: actions/cache/save@v4
+        if: steps.config.outputs.ready == 'true' && steps.venv.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/myautoscript-cloud-signin
+          key: cloud-signin-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.runtime.outputs.fingerprint }}-${{ hashFiles('tools/signin/requirements.txt') }}
+      - name: 执行每日签到或只读检查
+        if: steps.config.outputs.ready == 'true'
+        run: python tools/signin/run.py quark "$SIGN_MODE"

@@ -1,0 +1,10 @@
+#!name=星枢凭证 · 中国移动
+#!desc=QxSignUp适配：开启后冷启动中国移动App并进入签到页；参数完整后关闭。凭证只保存在Loon本机。
+#!author=danielgzd / d539834401
+
+[Script]
+request if ${url} ~= /^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/(?:uamonekeylogin|uamrandcodelogin)\/autoLogin(?:\?[^#\s]*)?$/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-qx-signin.js?v=20261214-cmccqx1") with requires_body=true, timeout=10, tag="移动冷启动参数捕获"
+request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin(?:\?[^#\s]*)?$/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-qx-signin.js?v=20261214-cmccqx1") with requires_body=true, timeout=10, tag="移动签到登录参数捕获"
+
+[Mitm]
+hostname=client.app.coc.10086.cn,wx.10086.cn

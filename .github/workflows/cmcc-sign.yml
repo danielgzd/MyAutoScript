@@ -1,54 +1,78 @@
-name: 中国移动签到（待配置）
-
-# Deliberately no push/schedule trigger. Configure Secrets and unlock first.
+name: 中国移动签到
 on:
+  schedule:
+    - cron: '35 0 * * *'
   workflow_dispatch:
     inputs:
       mode:
-        description: '首次选择 inspect，仅查询；验证后才选择 sign'
-        required: true
+        description: 'validate仅检查配置；inspect只读；sign执行签到'
         type: choice
-        default: inspect
-        options: [inspect, sign]
-      confirm_ready:
-        description: '我已补齐凭据并确认启用此次执行'
-        type: boolean
-        default: false
+        options: [validate, inspect, sign]
+        default: validate
 permissions:
   contents: read
 concurrency:
-  group: cmcc-account-session
+  group: cmcc-daily-signin
   cancel-in-progress: false
 jobs:
-  cmcc:
-    if: ${{ inputs.confirm_ready && vars.CMCC_ACTIONS_READY == 'true' }}
+  signin:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
+      TZ: Asia/Shanghai
+      SIGN_MODE: ${{ inputs.mode || 'sign' }}
       CMCC_APP_TOKEN: ${{ secrets.CMCC_APP_TOKEN }}
       CMCC_PHONE: ${{ secrets.CMCC_PHONE }}
       CMCC_PROVINCE_CODE: ${{ secrets.CMCC_PROVINCE_CODE }}
       CMCC_CITY_CODE: ${{ secrets.CMCC_CITY_CODE }}
-      CMCC_SESSION_TEMPLATE: ${{ secrets.CMCC_SESSION_TEMPLATE }}
-      CMCC_BARK_URL: ${{ secrets.CMCC_BARK_URL }}
-      CMCC_RUN_MODE: ${{ inputs.mode }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - name: 凭据结构检查（不联网）
-        run: python tools/cmcc/preflight.py
-      - name: 获取已审阅的固定上游版本
-        uses: actions/checkout@v4
-        with:
-          repository: mli84/cmcc-auto-checkin
-          ref: 436fecf4f400771c1e951e092410cfb3dd710dab
-          path: upstream-cmcc
           persist-credentials: false
-      - name: 安装运行依赖
-        run: python -m pip install -r upstream-cmcc/requirements.txt
-      - name: 运行指定流程
+      - name: 校验源码与Loon适配测试（无需凭证）
+        run: |
+          python3 -m compileall -q tools/signin vendor
+          node --test tests/cmcc-qx-loon.test.js
+      - name: 检查凭证是否已配置
+        id: config
+        shell: python
+        run: |
+          import os
+          keys=['CMCC_APP_TOKEN', 'CMCC_PHONE', 'CMCC_PROVINCE_CODE', 'CMCC_CITY_CODE']
+          ready=all(os.environ.get(k,'').strip() for k in keys)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:print('ready='+str(ready).lower(),file=f)
+          if not ready:
+              message='待配置Secrets：'+', '.join(k for k in keys if not os.environ.get(k,'').strip())
+              print(message)
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(message+'\n本次未联网、未签到。\n')
+      - name: 识别Python环境版本
+        if: steps.config.outputs.ready == 'true'
+        id: runtime
         env:
-          CMCC_UPSTREAM_DIR: ${{ github.workspace }}/upstream-cmcc
-        run: python tools/cmcc/run_ci.py
+          VENV_DIR: ${{ runner.temp }}/myautoscript-cloud-signin
+        run: |
+          python3 - <<'PYTHON'
+          import hashlib,os,sys
+          identity='|'.join([sys.version,os.path.realpath(sys.executable),open('/etc/os-release').read(),os.environ.get('ImageVersion',''),os.environ['VENV_DIR']])
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:print('fingerprint='+hashlib.sha256(identity.encode()).hexdigest(),file=f)
+          PYTHON
+          echo "$VENV_DIR/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache/restore@v4
+        if: steps.config.outputs.ready == 'true'
+        id: venv
+        with:
+          path: ${{ runner.temp }}/myautoscript-cloud-signin
+          key: cloud-signin-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.runtime.outputs.fingerprint }}-${{ hashFiles('tools/signin/requirements.txt') }}
+      - name: 仅缓存未命中时安装依赖
+        if: steps.config.outputs.ready == 'true' && steps.venv.outputs.cache-hit != 'true'
+        run: |
+          python3 -m venv "${{ runner.temp }}/myautoscript-cloud-signin"
+          "${{ runner.temp }}/myautoscript-cloud-signin/bin/python" -m pip install --disable-pip-version-check -r tools/signin/requirements.txt
+      - uses: actions/cache/save@v4
+        if: steps.config.outputs.ready == 'true' && steps.venv.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/myautoscript-cloud-signin
+          key: cloud-signin-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.runtime.outputs.fingerprint }}-${{ hashFiles('tools/signin/requirements.txt') }}
+      - name: 执行每日签到或只读检查
+        if: steps.config.outputs.ready == 'true'
+        run: python tools/signin/run.py cmcc "$SIGN_MODE"

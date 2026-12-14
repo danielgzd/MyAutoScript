@@ -1,0 +1,41 @@
+{
+  "id": "danielgzd.cmcc.qx",
+  "name": "星枢 · 中国移动签到",
+  "author": "danielgzd",
+  "apps": [
+    {
+      "id": "gzd_cmcc_qx",
+      "name": "中国移动签到（QxSignUp适配）",
+      "desc": "先启用星枢凭证 · 中国移动，冷启动App并进入签到页；捕获完整后关闭凭证插件。08:23自动签到，仅每日签到，不自动领取累计奖励。单账号，换号会替换原参数。",
+      "keys": [
+        "cmcc_signin_profile_v1",
+        "cmcc_signin_status_v1",
+        "cmcc_signin_claim_awards"
+      ],
+      "settings": [
+        {
+          "id": "cmcc_signin_claim_awards",
+          "name": "额外累计奖励代领",
+          "val": "false",
+          "type": "text",
+          "desc": "默认false，只执行每日签到。"
+        },
+        {
+          "id": "cmcc_signin_profile_v1",
+          "name": "移动捕获参数（敏感，仅保存在本机）",
+          "val": "",
+          "type": "textarea",
+          "desc": "自动保存，可从此处在本机读取sso.token、phone、sso.provinceCode和sso.cityCode，填入GitHub Secrets；不要发到聊天。"
+        },
+        {
+          "id": "cmcc_signin_status_v1",
+          "name": "最近签到状态",
+          "val": "",
+          "type": "text",
+          "desc": "由脚本自动更新。"
+        }
+      ],
+      "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-cmcc-qx-signin.js?v=20261214-cmccqx1"
+    }
+  ]
+}
