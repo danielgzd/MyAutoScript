@@ -225,7 +225,7 @@
     {
       "id": "gzd_v2ex",
       "name": "V2EX 多账号每日签到",
-      "desc": "登录兼容模式：已移除V2EX网页拦截及HTTPS解密，自动捕获已停用；保留已保存账号的定时签到。",
+      "desc": "支持多账号自动获取Cookie：先正常登录，再开启独立临时捕获插件并刷新每日奖励页，捕获后关闭。凭证仅存本机。",
       "keys": [
         "gzd_v2ex",
         "gzd_v2ex_accounts",
@@ -279,7 +279,7 @@
           "name": "最近捕获状态",
           "val": "",
           "type": "text",
-          "desc": "历史诊断记录。本版本已停用网页捕获，不再需要为V2EX启用MitM。"
+          "desc": "先正常登录，再开启V2EX临时凭证捕获插件并刷新 https://v2ex.com/mission/daily；成功后关闭临时插件。"
         },
         {
           "id": "gzd_v2ex_last_result",
@@ -293,24 +293,24 @@
           "name": "最近网页请求命中",
           "val": "",
           "type": "text",
-          "desc": "历史诊断记录。本版本已停用网页捕获，不再需要为V2EX启用MitM。"
+          "desc": "仅临时捕获插件启用、奖励页响应命中时更新；不包含Cookie值。"
         },
         {
           "id": "gzd_v2ex_response_seen_at",
           "name": "最近网页响应命中",
           "val": "",
           "type": "text",
-          "desc": "历史诊断记录。本版本已停用网页捕获，不再需要为V2EX启用MitM。"
+          "desc": "仅临时捕获插件启用、奖励页响应命中时更新；不包含Cookie值。"
         },
         {
           "id": "gzd_v2ex_capture_diagnostic",
           "name": "捕获诊断（无Cookie值）",
           "val": "",
           "type": "text",
-          "desc": "历史诊断记录。本版本已停用网页捕获，不再需要为V2EX启用MitM。"
+          "desc": "仅临时捕获插件启用、奖励页响应命中时更新；不包含Cookie值。"
         }
       ],
-      "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261213-v2ex3"
+      "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261214-v2ex4"
     }
   ],
   "icon": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/assets/xingshu.png",

@@ -1,0 +1,9 @@
+#!name=V2EX临时凭证捕获
+#!desc=先关闭本插件正常登录；登录后临时开启并刷新每日奖励页，收到捕获通知后关闭。仅捕获奖励页，Cookie仅保存在本机。启用期间仍会对V2EX进行HTTPS解密。
+#!author=danielgzd
+
+[Script]
+response if ${url} ~= /^https:\/\/(?:www\.)?v2ex\.com(?::443)?\/mission\/daily\/?(?:[?#]|$)/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261214-v2ex4", "mode=capture-only") with requires_body=true, timeout=5, tag="V2EX奖励页凭证捕获"
+
+[Mitm]
+hostname=www.v2ex.com,v2ex.com

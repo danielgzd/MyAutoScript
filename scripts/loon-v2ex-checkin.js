@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   // Legacy cached capture rules must pass through without inspecting login traffic.
-  if (typeof $request !== 'undefined') { $done({}); return; }
-  const VERSION = 'v2ex3', KEY = 'gzd_v2ex_accounts', STATE = 'gzd_v2ex_state';
+  if (typeof $request !== 'undefined' && (typeof $argument !== 'string' || $argument !== 'mode=capture-only')) { $done({}); return; }
+  const VERSION = 'v2ex4', KEY = 'gzd_v2ex_accounts', STATE = 'gzd_v2ex_state';
   const store = typeof $persistentStore !== 'undefined' ? $persistentStore : null;
   const read = k => store ? store.read(k) : null;
   function write(k, v) { if (!store || !store.write(typeof v === 'string' ? v : JSON.stringify(v), k)) throw new Error('本机存储失败'); }
@@ -60,6 +60,39 @@
   function summary(list) {
     const disabled = names('disabled_accounts');
     write('gzd_v2ex_account_summary', list.length ? list.map(x => x.username + (disabled.includes(accountId(x.username)) ? '（暂停）' : '（启用）') + ' · 最近捕获 ' + x.capturedAt).join('\n') : '尚未捕获账号');
+  }
+  function capture() {
+    const base = origin($request.url); if (!base || !/^https:\/\/(?:www\.)?v2ex\.com(?::443)?\/mission\/daily\/?(?:[?#]|$)/i.test($request.url)) return;
+    const path = String($request.url || '').slice(base.length).split(/[?#]/)[0];
+    const document = /^\/(?:$|mission\/daily(?:\/redeem)?$|signin$|settings$|balance$)/.test(path);
+    const hasCookie = !!lower($request.headers).cookie;
+    if (typeof $response === 'undefined') {
+      if (document) {
+        write('gzd_v2ex_request_seen_at', new Date().toISOString());
+        write('gzd_v2ex_capture_status', VERSION + ' 已命中网页请求；' + (hasCookie ? '请求含 Cookie，等待页面响应' : '请求尚无 Cookie，等待正常登录'));
+      }
+      return;
+    }
+    const status = Number($response.status || $response.statusCode);
+    const html = typeof $response.body === 'string' ? $response.body : '';
+    const contentType = String(lower($response.headers)['content-type'] || '');
+    if (!document && !/text\/html/i.test(contentType) && !/<(?:html|!doctype)/i.test(html)) return;
+    write('gzd_v2ex_response_seen_at', new Date().toISOString());
+    write('gzd_v2ex_capture_diagnostic', { version: VERSION, host: base.replace('https://', ''), path, status, hasCookie, bodyLength: html.length, usernameRecognized: !!username(html) });
+    if (status !== 200) {
+      write('gzd_v2ex_capture_status', VERSION + ' 已命中响应 HTTP ' + status + (status === 304 ? '，请刷新每日奖励页以读取完整页面' : '；等待正常登录后的完整页面'));
+      return;
+    }
+    write('gzd_v2ex_capture_status', VERSION + ' 已命中 HTML，等待已登录页面');
+    const name = username(html);
+    if (!name) { write('gzd_v2ex_capture_status', '页面未识别到登录用户名，未覆盖已有账号；请进入每日奖励页'); return; }
+    const h = lower($request.headers), cookie = mergeCookies(h.cookie, $response.headers);
+    if (!cookie || cookie.length > 24000) { write('gzd_v2ex_capture_status', '已登录页面未取得有效 Cookie，请检查捕获规则'); return; }
+    const list = accounts(), id = accountId(name), i = list.findIndex(x => accountId(x.username) === id), old = i < 0 ? null : list[i];
+    const value = { username: name, origin: base, cookie, ua: typeof h['user-agent'] === 'string' ? h['user-agent'] : '', capturedAt: new Date().toISOString() };
+    if (i < 0) list.push(value); else list[i] = value;
+    write(KEY, list); summary(list); write('gzd_v2ex_capture_status', '已自动捕获 ' + name + '；共 ' + list.length + ' 个账号');
+    if (!old || old.cookie !== cookie) notify('账号凭证已更新', name + '，共 ' + list.length + ' 个账号；Cookie 仅保存在本机；现在可关闭 V2EX临时凭证捕获 插件。');
   }
   function stateOf(html, account) {
     const actual = username(html);
@@ -122,7 +155,7 @@
     }
     summary(list);
     if (!enabled('enabled', true)) { if (manual) notify('自动签到已关闭', '请在 BoxJS 开启 V2EX 自动签到'); return; }
-    if (!list.length) { notify('尚未获取账号', '为避免影响网页登录，本版本已停用自动捕获；没有已保存账号时无法自动签到。'); return; }
+    if (!list.length) { notify('尚未获取账号', '先正常登录，再开启V2EX临时凭证捕获插件，刷新每日奖励页；捕获后关闭临时插件。'); return; }
     const id = Date.now() + ':' + Math.random(); write('gzd_v2ex_lock', { id, time: Date.now() }); deadline = Date.now() + 240000;
     const results = [], disabled = names('disabled_accounts'); let failure = false;
     try {
@@ -141,11 +174,12 @@
       notify(failure ? '部分账号失败或未确认' : '账号签到检查完成', results.join('\n'));
     } finally { if (parse(read('gzd_v2ex_lock'), {}).id === id) write('gzd_v2ex_lock', ''); }
   }
-  if (mode('diagnose')) {
+  if (typeof $request !== 'undefined') { try { capture(); } catch (_) { console.log('[V2EX] 捕获未完成，未修改网页'); } $done({}); }
+  else if (mode('diagnose')) {
     const list = accounts(); summary(list);
-    notify('登录兼容模式 ' + VERSION, '已保存账号：' + list.length + '\nV2EX网页拦截和HTTPS解密已移除。请更新Loon插件；本版本不自动捕获Cookie。已有账号仍可定时签到。', true); $done();
+    notify('登录兼容模式 ' + VERSION, '已保存账号：' + list.length + '\n先正常登录，再临时开启V2EX临时凭证捕获插件，刷新每日奖励页；捕获后关闭临时插件。已有账号仍可定时签到。', true); $done();
   }
   else if (mode('notify-test')) { notify('通知测试', '仅测试 Loon 通知，不执行签到。', true); $done(); }
-  else if (mode('capture')) { notify('自动捕获入口', '本版本已停用网页捕获和HTTPS解密，避免影响验证码与登录。'); $done(); }
+  else if (mode('capture')) { notify('自动捕获入口', '正常登录后临时开启V2EX临时凭证捕获插件，刷新每日奖励页，捕获后关闭。'); $done(); }
   else run().catch(() => notify('初始化失败', '请检查 Loon 本机存储及脚本运行状态')).finally(() => $done());
 })();
