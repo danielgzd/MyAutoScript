@@ -1,0 +1,9 @@
+#!name=星枢凭证 · 途虎
+#!desc=仅获取本机凭证，不执行签到。关闭本插件可同时停用该站点捕获与解密。
+#!author=danielgzd
+
+[Script]
+request if ${url} ~= /^https:\/\/api\.tuhu\.cn\/[Uu]ser\/(?:GetInternalCenterInfo|GetMemberSignInInfoAsync|SelectUserIntegralByUserId)(?:[?#]|$)/ then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/tuhu.js") with requires_body=false, timeout=10, tag="途虎凭证捕获"
+
+[Mitm]
+hostname=api.tuhu.cn

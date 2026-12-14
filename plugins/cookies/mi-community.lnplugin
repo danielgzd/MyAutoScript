@@ -1,0 +1,9 @@
+#!name=星枢凭证 · 小米社区
+#!desc=仅获取本机凭证，不执行签到。关闭本插件可同时停用该站点捕获与解密。
+#!author=danielgzd
+
+[Script]
+response if ${url} ~= /^https:\/\/api\.vip\.miui\.com(?::443)?\/mtop\/planet\/wechat\/(?:userinfo|checkin\/mypagedata|member\/addCommunityGrowUpPointByActionV2)(?:\?.*)?$/ && ${response.status} == 200 then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-mi-community-checkin.js?v=features-20261202", "mode=capture") with requires_body=true, timeout=5, tag="小米社区凭证捕获"
+
+[Mitm]
+hostname=api.vip.miui.com

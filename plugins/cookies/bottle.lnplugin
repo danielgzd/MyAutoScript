@@ -1,0 +1,10 @@
+#!name=星枢凭证 · 瓶子
+#!desc=仅获取本机凭证，不执行签到。关闭本插件可同时停用该站点捕获与解密。
+#!author=danielgzd
+
+[Script]
+request if ${url} ~= /^https?:\/\/pingxin-api\.samaliong\.top(?::(?:80|443))?\/(?:member|fateMail|pingzi)\/[A-Za-z0-9/_-]+(?:\?.*)?$/ then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-bottle-checkin.js?v=20261125-auto7", "mode=capture") with requires_body=true, timeout=5, tag="瓶子凭证与模板捕获"
+response if ${url} ~= /^https?:\/\/pingxin-api\.samaliong\.top(?::(?:80|443))?\/fateMail\/taskList(?:\?.*)?$/ then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/scripts/loon-bottle-checkin.js?v=20261125-auto7", "mode=capture") with requires_body=true, timeout=5, tag="瓶子凭证响应校验"
+
+[Mitm]
+hostname=pingxin-api.samaliong.top

@@ -1,0 +1,10 @@
+#!name=星枢凭证 · 中国联通
+#!desc=仅获取本机凭证，不执行签到。关闭本插件可同时停用该站点捕获与解密。
+#!author=danielgzd
+
+[Script]
+request if ${url} ~= /^https:\/\/m(?:xx)?\.client\.10010\.com\/(?:mobileserviceimportant\/home\/queryUserInfoSeven|servicequerybusiness\/operationservice\/(?:queryOcsPackageFlowLeftContentRevisedInJune|remainingQueryWebDiskTab))(?:[?]|$)/ then script("https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/Loon/scripts/ChinaUnicomCapture.js") with requires_body=false, timeout=10, tag="联通Cookie获取"
+request if ${url} ~= /^https:\/\/m(?:xx)?\.client\.10010\.com\/(?:mobileserviceimportant\/home\/queryUserInfoSeven|servicequerybusiness\/operationservice\/(?:queryOcsPackageFlowLeftContentRevisedInJune|remainingQueryWebDiskTab))(?:[?]|$)/ then script("https://proxy.231127.xyz:8443/scripts/unicom/ChinaUnicomCapture.js?v=6") with requires_body=false, timeout=10, tag="联通Cookie获取"
+
+[Mitm]
+hostname=m.client.10010.com,mxx.client.10010.com
