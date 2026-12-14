@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-14 12:05:07",
+  "at": "2026-12-14 15:38:41",
   "items": [
     {
       "id": "mac.workbuddy",
@@ -258,7 +258,24 @@
       "name": "中国移动",
       "note": "等待真实执行回执；任务配置不代表已签到",
       "platform": "github",
-      "records": {},
+      "records": {
+        "2026-12-14": {
+          "accounts": [
+            {
+              "at": "2026-12-14T07:38:40.152+00:00",
+              "code": "unconfigured",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-14T07:38:40.152+00:00",
+          "code": "unconfigured",
+          "note": "15:38:40 · 待配置",
+          "runs": [
+            "49236938286:1"
+          ],
+          "status": "unknown"
+        }
+      },
       "source": "GitHub Actions · 08:35"
     },
     {
@@ -266,7 +283,24 @@
       "name": "夸克网盘",
       "note": "等待真实执行回执；任务配置不代表已签到",
       "platform": "github",
-      "records": {},
+      "records": {
+        "2026-12-14": {
+          "accounts": [
+            {
+              "at": "2026-12-14T07:38:41.498+00:00",
+              "code": "unconfigured",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-14T07:38:41.498+00:00",
+          "code": "unconfigured",
+          "note": "15:38:41 · 待配置",
+          "runs": [
+            "49236940934:1"
+          ],
+          "status": "unknown"
+        }
+      },
       "source": "GitHub Actions · 08:50"
     },
     {
