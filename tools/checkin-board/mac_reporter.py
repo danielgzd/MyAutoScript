@@ -30,6 +30,20 @@ def check_disk():
  expected=os.environ.get('CHECKIN_EDISK_UUID','CEB48A5E-2903-4AAD-8E6A-5281C89D1DD8')
  p=subprocess.run(['diskutil','info','-plist','/Volumes/EDisk'],capture_output=True)
  if p.returncode or plistlib.loads(p.stdout).get('VolumeUUID')!=expected:raise RuntimeError('External storage unavailable')
+def dispatch_changes(config):
+ if not config.get('dispatch_updates'):return
+ # Existing local gh authorization stays in the Mac keychain/config; never copied to VPS.
+ marker=Path(config['state']).with_name('repository-sync.json')
+ try:
+  with urllib.request.urlopen('https://proxy.231127.xyz:8443/api/checkin-board',timeout=10) as response:feed=json.load(response)
+  fingerprint=hashlib.sha256(json.dumps(feed['items'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
+  if marker.exists() and json.loads(marker.read_text()).get('fingerprint')==fingerprint:return
+  child_env=os.environ.copy();child_env['GH_PROMPT_DISABLED']='1'
+  done=subprocess.run(['/opt/homebrew/bin/gh','workflow','run','checkin-board.yml','--repo','danielgzd/MyAutoScript'],env=child_env,capture_output=True,timeout=20)
+  if done.returncode:raise RuntimeError('dispatch')
+  tmp=marker.with_suffix('.tmp');tmp.write_text(json.dumps({'fingerprint':fingerprint,'at':dt.datetime.now(UTC).isoformat()}));tmp.chmod(0o600);tmp.replace(marker);print('检测到新回执，已请求仓库同步；未执行签到')
+ except Exception:print('仓库即时同步未确认，保留已有记录并等待后续补偿')
+
 def main():
  check_disk()
  os.umask(0o077);config_path=Path(os.environ.get('CHECKIN_MAC_CONFIG',str(Path.home()/'.config/checkin-board/mac.json')));config=json.loads(config_path.read_text());state_path=Path(config['state']);seen=set()
@@ -45,5 +59,6 @@ def main():
   except Exception:print('Mac回执暂未送达，下轮重试；未执行签到');return 1
   seen.update(e['id'] for e in batch)
   state_path.parent.mkdir(parents=True,exist_ok=True);tmp=state_path.with_suffix('.tmp');tmp.write_text(json.dumps({'sent':sorted(seen)[-5000:]}));tmp.chmod(0o600);tmp.replace(state_path)
+ dispatch_changes(config)
  print('Mac签到回执新增 '+str(len(events))+' 条；日志原文未上传');return 0
 if __name__=='__main__':raise SystemExit(main())

@@ -43,4 +43,17 @@ class Tests(unittest.TestCase):
   p=self.root/'tieba.json';p.write_text(json.dumps({'success':2,'already_signed':3,'failed':1,'total':6,'completed_at':NOW()}))
   with patch.dict(os.environ,{'CHECKIN_TASK':'github.tieba','SIGN_RESULT_PATH':str(p),'GITHUB_RUN_ID':'123','GITHUB_RUN_ATTEMPT':'1'},clear=True):events=report.github_events()
   self.assertEqual(events[0]['status'],'partial');self.assertEqual(events[0]['metrics']['failed'],1)
+ def test_mac_dispatch_deduplicates_receipts_not_fetch_timestamps(self):
+  class Response:
+   def __init__(self,payload):self.payload=payload
+   def __enter__(self):return self
+   def __exit__(self,*args):pass
+   def read(self):return json.dumps(self.payload).encode()
+  config={'dispatch_updates':True,'state':str(self.root/'sent.json')};items=[{'id':'loon.v2ex','records':{'today':{'code':'success'}}}]
+  replies=[Response({'items':items,'at':'first'}),Response({'items':items,'at':'second'})]
+  import contextlib,io
+  with patch.object(mac_reporter.urllib.request,'urlopen',side_effect=replies),patch.object(mac_reporter.subprocess,'run',return_value=type('Result',(),{'returncode':0})()) as run,contextlib.redirect_stdout(io.StringIO()):
+   mac_reporter.dispatch_changes(config);mac_reporter.dispatch_changes(config)
+  self.assertEqual(run.call_count,1)
+  self.assertEqual(run.call_args.args[0][1:3],['workflow','run'])
 if __name__=='__main__':unittest.main()

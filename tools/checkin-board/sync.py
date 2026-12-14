@@ -50,7 +50,7 @@ def render(text,snapshot):
   record=t.get('records',{}).get(today,{});code=record.get('code');at=record.get('at');when=dt.datetime.fromisoformat(at).astimezone(dt.timezone(dt.timedelta(hours=8))).strftime('%H:%M:%S') if at else '—';label=labels.get(code,'待回执')
   if len(record.get('accounts',[]))>1:label+='（'+str(len(record['accounts']))+'个账号）'
   lines.append('| '+t['source']+' | '+t['name']+' | '+label+' | '+when+' |')
- lines+=['','上报失败不等于签到失败；配置检查不算签到成功。实时页面每分钟刷新，仓库快照在Actions完成后及每30分钟更新。',END];block='\n'.join(lines)
+ lines+=['','上报失败不等于签到失败；配置检查不算签到成功。实时页面每分钟刷新，仓库随回执同步，另有每30分钟定时补偿。',END];block='\n'.join(lines)
  if START in text and END in text:
   a=text.index(START);b=text.index(END)+len(END);return text[:a]+block+text[b:]
  return text.rstrip()+'\n\n'+block+'\n'

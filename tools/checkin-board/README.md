@@ -2,7 +2,7 @@
 
 实时页面：https://proxy.231127.xyz:8443/checkins/
 
-同一看板展示 Mac mini、Loon 和 GitHub Actions 的真实任务回执。Loon及GitHub任务结束后立即上报；Mac 每60秒读取新增业务日志并上报。页面每分钟刷新，也可手动刷新。README和 `data/checkins.json` 在Actions结束后及每30分钟同步。
+同一看板展示 Mac mini、Loon 和 GitHub Actions 的真实任务回执。Loon及GitHub任务结束后立即上报；Mac 每60秒读取新增业务日志并上报。页面每分钟刷新，也可手动刷新。README和 `data/checkins.json` 在Actions结束后同步；Mac观察器检测到新回执时也会触发同步，另有每30分钟定时补偿。
 
 ## 结果的含义
 
@@ -22,7 +22,7 @@ Loon日常签到插件自带上报参数，需更新服务器完整配置/星枢
 
 GitHub使用 `CHECKIN_REPORT_TOKEN` Secret。实际运行结果写入脱敏JSON，上报失败保留14天artifact，`checkin-board.yml`按任务来源验证后补报。工作流提前失败、没有业务结果时只记录“结果未确认”，不会伪造签到成功。单纯运行验证模式不产生业务结果。
 
-Mac独立 `mac_reporter.py` 只观察日志，不执行签到、不读取登录凭证。以日志中的明确完成时间和业务result字段为准，跳过纯通知日志，不使用文件mtime推断执行时间。上报成功后更新本机游标，失败下轮重试。旧Qoder任务未检测到日志时保留“待回执”，不声称当前任务仍在运行。
+Mac独立 `mac_reporter.py` 只观察日志，不执行签到、不读取签到登录凭证。可通过本机已登录的gh触发仓库同步；GitHub授权留在本机，不复制到服务器。以日志中的明确完成时间和业务result字段为准，跳过纯通知日志，不使用文件mtime推断执行时间。上报成功后更新本机游标，失败下轮重试。旧Qoder任务未检测到日志时保留“待回执”，不声称当前任务仍在运行。
 
 ## 本机使用
 
