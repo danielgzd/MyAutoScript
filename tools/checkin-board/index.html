@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>星枢 · 签到日历</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#192744;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{max-width:1160px;margin:auto;padding:26px 4%}nav,header,.row,section,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}nav{margin-bottom:26px}strong{font-size:19px}i{display:inline-grid;place-items:center;width:37px;height:37px;background:#4654d9;color:white;border-radius:12px;font:bold 18px system-ui;margin-right:9px}button,input,select{font:inherit;color:inherit;border:1px solid #e1e5ef;border-radius:10px;background:white;padding:8px 13px;cursor:pointer}button:hover{border-color:#6877ec}.primary,.selected{background:#4654d9;color:white;border-color:transparent}header{background:linear-gradient(112deg,#222b62,#525cda);border-radius:22px;padding:30px 4%;color:white;flex-wrap:wrap}h1{font-size:32px;margin:5px 0}header small{color:#dde1ff}.ring{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#72edc2 var(--p),#ffffff30 0)}.ring b{width:94px;height:94px;display:grid;place-items:center;border-radius:50%;background:#39449e;font-size:24px}section{margin:26px 0 16px;flex-wrap:wrap}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{padding:6px 10px}article,dialog{background:white;border-radius:17px;padding:21px;border:1px solid #e6eaf3;box-shadow:0 4px 12px #34427304}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}article{min-width:0}h2{font-size:17px;margin:0;overflow-wrap:anywhere}small,footer,p{color:#68768e;font-size:13px}p{min-height:22px}.badge{white-space:nowrap;padding:4px 9px;border-radius:8px;font-size:12px}.unknown{background:#eef1f6;color:#586783}.ok{background:#d5f6ea;color:#09694b}.bad{background:#ffebea;color:#af3736}.week{display:flex;justify-content:space-between;margin:15px 0;gap:5px}.week span{text-align:center;flex:1;font-size:12px;border-radius:6px;padding:5px 0}.week span:last-child{outline:1px solid #919dd9}footer{margin:22px 0;flex-wrap:wrap}dialog{width:min(420px,94%);color:inherit}dialog::backdrop{background:#15234760}label{display:block;margin:16px 0}input,select{width:100%;margin-top:5px}#warning{color:#a33430}#query{width:180px;margin:0}@media(max-width:600px){main{padding:16px}header{padding:20px}.ring{width:76px;height:76px}.ring b{width:63px;height:63px;font-size:18px}h1{font-size:24px}#query{width:100%}article{padding:17px}}
+</style>
+<main>
+<nav><strong><i>✓</i>星枢签到</strong><button class="primary" id="add">＋ 添加任务</button></nav>
+<header><div><small id="date"></small><h1 id="total"></h1><div id="summary"></div></div><div class="ring"><b id="percent"></b></div></header>
+<section><div class="tabs" id="tabs"></div><input type="search" placeholder="搜索任务或来源" id="query" aria-label="搜索"></section>
+<div id="warning" role="alert"></div><div id="grid"></div>
+<footer><span>最近 7 天 · 绿色已签 / 红色异常 / 灰色无回执</span><span id="stamp"></span></footer>
+</main>
+<dialog id="edit"><form id="form">
+<h2 id="heading"></h2>
+<label>任务名称<input required maxlength="30" id="name" placeholder="只填别名，勿填账号或密钥"></label>
+<label>来源与计划<input maxlength="70" id="source" placeholder="例如 每天 08:00"></label>
+<label>记录日期<input type="date" required id="day"></label>
+<label>手动记录<select id="status"><option value="">使用自动回执</option><option value="ok">已签到</option><option value="bad">异常</option></select></label>
+<p>只修改本浏览器的记录，不触发签到。手动记录优先。</p>
+<div class="row"><button type="button" id="remove">删除</button><button type="button" id="cancel">取消</button><button class="primary">保存</button></div>
+</form></dialog>
+<script id="seed" type="application/json">{"items":[],"at":""}</script>
+<script>
+const $=id=>document.getElementById(id), seed=JSON.parse($('seed').textContent)
+const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'})
+const key='checkin-v1:'+location.pathname
+let data={custom:[],manual:{}}, today, filter='all', current
+try{data=JSON.parse(localStorage.getItem(key))||data}catch{$('warning').textContent='无法读取本地存储'}
+const items=()=>seed.items.concat(data.custom)
+const result=(t,d)=>data.manual[t.id+'@'+d]||t.records?.[d]?.status||'unknown'
+const labels={all:'全部',bad:'异常',unknown:'无回执',ok:'已签到'}
+function el(parent,tag,txt,cls=''){
+ const n=document.createElement(tag);n.textContent=txt;n.className=cls;parent.append(n);return n
+}
+function draw(){
+ today=fmt.format(new Date())
+ const list=items(), counts={all:list.length,ok:0,bad:0,unknown:0}
+ for(const t of list)counts[result(t,today)]++
+ const pct=counts.all?Math.round(100*counts.ok/counts.all)+'%':'—'
+ $('date').textContent=today+'  ·  北京时间'
+ $('total').textContent='今日已签 '+counts.ok+' / '+counts.all
+ $('summary').textContent=counts.bad+' 项异常　·　'+counts.unknown+' 项无回执'
+ $('percent').textContent=pct
+ $('percent').parentNode.style.setProperty('--p',counts.all?pct:'0%')
+ $('stamp').textContent=seed.at?'自动数据快照 '+seed.at:'仅保存在此浏览器'
+ $('tabs').replaceChildren();$('grid').replaceChildren()
+ for(const k in labels)el($('tabs'),'button',labels[k]+' '+counts[k],filter===k?'selected':'').onclick=()=>{filter=k;draw()}
+ for(const t of list){
+  const s=result(t,today)
+  if((filter!=='all'&&filter!==s)||!(t.name+' '+t.source).toLowerCase().includes($('query').value.trim().toLowerCase()))continue
+  const card=el($('grid'),'article',''),top=el(card,'div','','row')
+  el(top,'h2',t.name);el(top,'span',labels[s],'badge '+s)
+  el(card,'small',t.source||'手动记录')
+  const r=t.records?.[today]
+  el(card,'p',data.manual[t.id+'@'+today]?'手动记录':r?.note||t.note||'暂无今日结果')
+  const week=el(card,'div','','week')
+  for(let i=6;i>=0;i--){
+   const d=fmt.format(new Date(Date.parse(today+'T04:00Z')-i*86400000)),v=result(t,d)
+   el(week,'span',i?d.slice(-2):'今',v).title=d+' '+labels[v]+' '+(t.records?.[d]?.note||'')
+  }
+  const row=el(card,'div','','row')
+  el(row,'small',t.records?'自动数据快照':'本地记录')
+  el(row,'button','记录 / 编辑').onclick=()=>openForm(t)
+ }
+ if(!$('grid').children.length)el($('grid'),'article',list.length?'没有匹配的任务':'还没有签到任务，点击右上角添加。')
+}
+function openForm(t){
+ current=t;$('heading').textContent=t?.name||'添加任务'
+ for(const k of ['name','source']){$(k).value=t?.[k]||'';$(k).readOnly=!!t?.records}
+ $('remove').hidden=!t||!!t.records
+ $('day').max=$('day').value=today;$('day').onchange();$('edit').showModal()
+}
+$('day').onchange=()=>{$('status').value=data.manual[current?.id+'@'+$('day').value]||''}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(data))}catch{$('warning').textContent='存储失败，本次修改仅在当前页面有效'}
+ $('edit').close();draw()
+}
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ if(!$('name').value.trim())return
+ const t=current||{id:'local-'+Date.now()}
+ if(!current)data.custom.push(t)
+ if(!t.records){t.name=$('name').value.trim();t.source=$('source').value.trim()}
+ const id=t.id+'@'+$('day').value
+ if($('status').value)data.manual[id]=$('status').value;else delete data.manual[id]
+ filter='all';$('query').value='';save()
+}
+$('remove').onclick=()=>{
+ if(!confirm('删除此任务和手动记录？'))return
+ data.custom=data.custom.filter(t=>t!==current)
+ for(const k in data.manual)if(k.startsWith(current.id+'@'))delete data.manual[k]
+ save()
+}
+$('cancel').onclick=()=>$('edit').close()
+$('add').onclick=()=>openForm()
+$('query').oninput=draw
+draw();setInterval(()=>{if(today!==fmt.format(new Date()))draw()},30000)
+</script></html>
