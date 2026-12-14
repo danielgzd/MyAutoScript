@@ -48,6 +48,9 @@
     const c = cookiePairs(cookie), h = lower(headers), raw = h['set-cookie'];
     for (const value of Array.isArray(raw) ? raw : typeof raw === 'string' ? [raw] : []) {
       for (const part of String(value).split(/\r?\n|,(?=\s*[^\s=;,]+=)/)) {
+        // Flat per-account storage cannot represent unrelated domains or scoped paths.
+        const attrs = part.split(';').slice(1);
+        if (attrs.some(a => { const i = a.indexOf('='); if (i < 0) return false; const k = a.slice(0, i).trim().toLowerCase(), v = a.slice(i + 1).trim().toLowerCase(); return (k === 'path' && v !== '/') || (k === 'domain' && !['v2ex.com', 'www.v2ex.com'].includes(v.replace(/^\./, ''))); })) continue;
         const first = part.trim().split(';')[0], i = first.indexOf('='); if (i < 1) continue;
         const k = first.slice(0, i), v = first.slice(i + 1);
         if (!/^[A-Za-z0-9_.-]+$/.test(k)) continue;
@@ -87,7 +90,7 @@
     const name = username(html);
     if (!name) { write('gzd_v2ex_capture_status', '页面未识别到登录用户名，未覆盖已有账号；请进入每日奖励页'); return; }
     const h = lower($request.headers), cookie = mergeCookies(h.cookie, $response.headers);
-    if (!cookie || cookie.length > 24000) { write('gzd_v2ex_capture_status', '已登录页面未取得有效 Cookie，请检查捕获规则'); return; }
+    if (!cookie || !cookiePairs(cookie).A2 || cookie.length > 24000) { write('gzd_v2ex_capture_status', '已登录页面未取得有效 Cookie，请检查捕获规则'); return; }
     const list = accounts(), id = accountId(name), i = list.findIndex(x => accountId(x.username) === id), old = i < 0 ? null : list[i];
     const value = { username: name, origin: base, cookie, ua: typeof h['user-agent'] === 'string' ? h['user-agent'] : '', capturedAt: new Date().toISOString() };
     if (i < 0) list.push(value); else list[i] = value;
