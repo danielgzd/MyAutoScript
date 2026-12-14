@@ -3,7 +3,7 @@
   'use strict';
   // Legacy cached capture rules must pass through without inspecting login traffic.
   if (typeof $request !== 'undefined' && (typeof $argument !== 'string' || $argument !== 'mode=capture-only')) { $done({}); return; }
-  const VERSION = 'v2ex5', KEY = 'gzd_v2ex_accounts', STATE = 'gzd_v2ex_state';
+  const VERSION = 'v2ex6', KEY = 'gzd_v2ex_accounts', STATE = 'gzd_v2ex_state';
   const store = typeof $persistentStore !== 'undefined' ? $persistentStore : null;
   const read = k => store ? store.read(k) : null;
   function write(k, v) { if (!store || !store.write(typeof v === 'string' ? v : JSON.stringify(v), k)) throw new Error('本机存储失败'); }
@@ -28,17 +28,39 @@
       try { $notification.post('V2EX 多账号签到', title, text); write(k, day()); } catch (_) { console.log('[V2EX] 通知提交失败'); }
     }
   }
-  function username(html) {
-    const top = /<div\b[^>]*\bid=["']Top["'][^>]*>([\s\S]*?)(?:<div\b[^>]*\bid=["'](?:Wrapper|Main)["']|$)/i.exec(html || '');
-    if (!top) return '';
-    const header = top[1];
-    const tag = /<a\b(?=[^>]*\bclass\s*=\s*["'][^"']*\btop\b[^"']*["'])(?=[^>]*\bhref\s*=\s*["'](?:https:\/\/(?:www\.)?v2ex\.com)?\/member\/([A-Za-z0-9_-]{1,64})["'])[^>]*>/i.exec(header);
-    if (tag) return tag[1];
-    if (/\/signout\?/.test(header)) {
-      const m = /href=["'](?:https:\/\/(?:www\.)?v2ex\.com)?\/member\/([A-Za-z0-9_-]{1,64})["']/i.exec(header); if (m) return m[1];
+  function identityInfo(html) {
+    const text = String(html || '');
+    const top = /<(?:div|header|nav)\b[^>]*\bid\s*=\s*["']Top["'][^>]*>([\s\S]*?)(?:<(?:div|main)\b[^>]*\bid\s*=\s*["'](?:Wrapper|Main)["']|$)/i.exec(text);
+    const semantic = /<(?:header|nav)\b[^>]*>([\s\S]*?)<\/(?:header|nav)>/i.exec(text);
+    const header = top ? top[1] : semantic ? semantic[1] : '';
+    const candidates = [];
+    let signedNavigation = /href\s*=\s*["'](?:https:\/\/(?:www\.)?v2ex\.com)?\/(?:settings|balance|signout)(?:[/?#"'])/i.test(header);
+    const links = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi; let match;
+    while ((match = links.exec(header))) {
+      const href = /\bhref\s*=\s*["']([^"']+)["']/i.exec(match[1]); if (!href) continue;
+      const member = /^(?:(?:https:)?\/\/(?:www\.)?v2ex\.com)?\/member\/([^/?#]+)\/?(?:[?#].*)?$/i.exec(href[1]); if (!member) continue;
+      let name; try { name = decodeURIComponent(member[1]); } catch (_) { continue; }
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(name)) continue;
+      const topLink = /\bclass\s*=\s*["'][^"']*\btop\b[^"']*["']/i.test(match[1]);
+      if (topLink) signedNavigation = true;
+      if (!candidates.some(x => x.toLowerCase() === name.toLowerCase())) candidates.push(name);
     }
-    return '';
+    const loginNavigation = /href\s*=\s*["']\/signin(?:[?#][^"']*)?["']/i.test(header);
+    // Some mobile layouts place the signed-in account only in the first Rightbar card.
+    if (!candidates.length && !loginNavigation) {
+      const right = /<div\b[^>]*\bid\s*=\s*["']Rightbar["'][^>]*>([\s\S]*?)(?:<(?:div|main)\b[^>]*\bid\s*=\s*["']Main["']|$)/i.exec(text);
+      if (right) {
+        const boxes = [...right[1].matchAll(/<div\b[^>]*\bclass\s*=\s*["'][^"']*\bbox\b[^"']*["'][^>]*>/gi)];
+        const card = boxes.length ? right[1].slice(boxes[0].index, boxes.length > 1 ? boxes[1].index : right[1].length) : '';
+        if (/href\s*=\s*["']\/balance(?:[?#"'])/i.test(card) && /href\s*=\s*["']\/(?:settings|mission\/daily)(?:[?#"'])/i.test(card)) {
+          const own = identityInfo('<header>' + card + '</header>');
+          if (own.name) return { ...own, source: 'own-account-card' };
+        }
+      }
+    }
+    return { name: signedNavigation && !loginNavigation && candidates.length === 1 ? candidates[0] : '', headerFound: !!header, memberLinkCount: candidates.length, signedNavigation, loginNavigation };
   }
+  function username(html) { return identityInfo(html).name; }
   function cookiePairs(s) {
     const c = {};
     for (const p of String(s || '').split(';')) { const i = p.indexOf('='); if (i > 0) c[p.slice(0, i).trim()] = p.slice(i + 1).trim(); }
@@ -81,7 +103,7 @@
     const contentType = String(lower($response.headers)['content-type'] || '');
     if (!document && !/text\/html/i.test(contentType) && !/<(?:html|!doctype)/i.test(html)) return;
     write('gzd_v2ex_response_seen_at', new Date().toISOString());
-    write('gzd_v2ex_capture_diagnostic', { version: VERSION, host: base.replace('https://', ''), path, status, hasCookie, bodyLength: html.length, usernameRecognized: !!username(html) });
+    write('gzd_v2ex_capture_diagnostic', { version: VERSION, host: base.replace('https://', ''), path, status, hasCookie, bodyLength: html.length, usernameRecognized: !!username(html), identity: (() => { const d = identityInfo(html); delete d.name; return d; })() });
     if (status !== 200) {
       write('gzd_v2ex_capture_status', VERSION + ' 已命中响应 HTTP ' + status + (status === 304 ? '，请刷新每日奖励页以读取完整页面' : '；等待正常登录后的完整页面'));
       notify('捕获未保存 ' + VERSION, '已命中页面但响应为 HTTP ' + status + '。请重新加载页面；已有账号未覆盖。', true);
@@ -89,7 +111,7 @@
     }
     write('gzd_v2ex_capture_status', VERSION + ' 已命中 HTML，等待已登录页面');
     const name = username(html);
-    if (!name) { write('gzd_v2ex_capture_status', '页面未识别到登录用户名，未覆盖已有账号；请进入每日奖励页'); notify('捕获未保存 ' + VERSION, '页面未识别到登录用户名，请进入每日奖励页；已有账号未覆盖。', true); return; }
+    if (!name) { write('gzd_v2ex_capture_status', '导航栏未能唯一识别登录账号；已有账号未覆盖'); notify('捕获未保存 ' + VERSION, '导航栏未能唯一识别账号；结构诊断：' + JSON.stringify((() => { const d = identityInfo(html); delete d.name; return d; })()) + '；已有账号未覆盖。', true); return; }
     const h = lower($request.headers), cookie = mergeCookies(h.cookie, $response.headers);
     if (!cookie || !cookiePairs(cookie).A2 || cookie.length > 24000) { write('gzd_v2ex_capture_status', '已登录页面未取得有效 Cookie，请检查捕获规则'); notify('捕获未保存 ' + VERSION, '已识别用户名，但未取得有效 A2 登录字段；已有账号未覆盖。', true); return; }
     const list = accounts(), id = accountId(name), i = list.findIndex(x => accountId(x.username) === id), old = i < 0 ? null : list[i];

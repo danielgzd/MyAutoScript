@@ -3,8 +3,8 @@
 #!author=danielgzd
 
 [Script]
-request if ${url} ~= /^https:\/\/(?:www\.)?v2ex\.com(?::443)?\/(?:[?#]|$|(?:mission\/daily\/?|balance\/?|settings\/?)(?:[?#]|$))/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261214-v2ex5", "mode=capture-only") with requires_body=false, timeout=5, tag="V2EX网页请求诊断"
-response if ${url} ~= /^https:\/\/(?:www\.)?v2ex\.com(?::443)?\/(?:[?#]|$|(?:mission\/daily\/?|balance\/?|settings\/?)(?:[?#]|$))/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261214-v2ex5", "mode=capture-only") with requires_body=true, timeout=5, tag="V2EX奖励页凭证捕获"
+request if ${url} ~= /^https:\/\/(?:www\.)?v2ex\.com(?::443)?\/(?:[?#]|$|(?:mission\/daily\/?|balance\/?|settings\/?)(?:[?#]|$))/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261214-v2ex6", "mode=capture-only") with requires_body=false, timeout=5, tag="V2EX网页请求诊断"
+response if ${url} ~= /^https:\/\/(?:www\.)?v2ex\.com(?::443)?\/(?:[?#]|$|(?:mission\/daily\/?|balance\/?|settings\/?)(?:[?#]|$))/ then script("https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261214-v2ex6", "mode=capture-only") with requires_body=true, timeout=5, tag="V2EX奖励页凭证捕获"
 
 [Mitm]
 hostname=www.v2ex.com,v2ex.com
