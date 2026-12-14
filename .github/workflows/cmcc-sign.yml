@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
+      SIGN_RESULT_PATH: ${{ runner.temp }}/cmcc-result.json
       TZ: Asia/Shanghai
       SIGN_MODE: ${{ inputs.mode || 'sign' }}
       CMCC_APP_TOKEN: ${{ secrets.CMCC_APP_TOKEN }}
@@ -76,3 +77,23 @@ jobs:
       - name: 执行每日签到或只读检查
         if: steps.config.outputs.ready == 'true'
         run: python tools/signin/run.py cmcc "$SIGN_MODE"
+
+      - name: 上报实际签到回执（不改变业务结果）
+        if: always()
+        continue-on-error: true
+        env:
+          CHECKIN_REPORT_TOKEN: ${{ secrets.CHECKIN_REPORT_TOKEN }}
+          CHECKIN_TASK: github.cmcc
+          CHECKIN_CONFIG_READY: ${{ steps.config.outputs.ready }}
+          CHECKIN_ENVIRONMENT_ONLY: 'false'
+          CHECKIN_RECEIPT_PATH: ${{ runner.temp }}/checkin-receipts.json
+
+        run: python3 tools/checkin-board/report.py
+      - name: 保留脱敏回执以便补报
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkin-receipts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/checkin-receipts.json
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,8 +1,42 @@
+/* Generated into each Loon producer. Never contains authentication material. */
+var gzdReport = (function () {
+ const task = 'loon.v2ex', originalDone = typeof $done === 'function' ? $done : function(){}, arg = typeof $argument === 'string' ? $argument : '';
+ const active = typeof $request === 'undefined' && !/(?:^|&)mode=(?:capture(?:-only)?|notify-test|diagnose|inspect)(?:&|$)/.test(arg);
+ const read = k => { try { return typeof $persistentStore !== 'undefined' ? $persistentStore.read(k) : ''; } catch (_) { return ''; } };
+ const write = (k,v) => { try { if (typeof $persistentStore !== 'undefined') $persistentStore.write(typeof v==='string'?v:JSON.stringify(v),k); } catch (_) {} };
+ const match = /(?:^|&)board_token=([A-Za-z0-9_-]{40,128})(?:&|$)/.exec(arg);
+ const token = match ? match[1] : read('gzd_board_token');
+ if (match) write('gzd_board_token',token);
+ const outbox = 'gzd_board_outbox_'+task.replace(/\./g,'_');
+ const queue = {}, run = Date.now().toString(36)+':'+Math.random().toString(36).slice(2,10); let ended=false;
+ const allowed = ['success','already','failed','partial','unconfigured','skipped','unknown'];
+ function alias(value) { if(!value)return 'default';let a=2166136261,b=5381;for(let i=0;i<value.length;i++){a=Math.imul(a^value.charCodeAt(i),16777619);b=Math.imul(b,33)^value.charCodeAt(i);}return 'a'+(a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0'); }
+ function event(status,account,reason) { if(!active || !allowed.includes(status))return;const id=alias(account||'');queue[id]={task,status,at:new Date().toISOString(),account:id,run,reason:reason||'business',id:task+':'+run+':'+id}; }
+ function done(value) {
+  if(ended)return;ended=true;
+  if(!active || !/^[A-Za-z0-9_-]{40,128}$/.test(token||'') || typeof $httpClient==='undefined'){originalDone(value);return;}
+  if(!Object.keys(queue).length)event('unknown','','no_receipt');
+  let previous=[];try{previous=JSON.parse(read(outbox)||'[]');}catch(_){}
+  if(!Array.isArray(previous))previous=[];
+  const pending=previous.concat(Object.values(queue)), batch=pending.slice(0,100), ids=new Set(batch.map(e=>e.id));
+  write(outbox,pending);let finished=false;
+  const finish=()=>{if(finished)return;finished=true;originalDone(value);};
+  const timer = typeof setTimeout === 'function' ? setTimeout(finish,6000) : null;
+  try {$httpClient.post({url:'https://proxy.231127.xyz:8443/api/checkin/events',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({events:batch}),timeout:5000,'auto-cookie':false,'auto-redirect':false},(error,res,body)=>{
+   let accepted=false;try{accepted=!error&&Number(res.statusCode||res.status)===200&&JSON.parse(body).ok===true;}catch(_){}
+   if(accepted){let live=[];try{live=JSON.parse(read(outbox)||'[]');}catch(_){}write(outbox,Array.isArray(live)?live.filter(e=>!ids.has(e.id)):[]);write('gzd_board_last_report',new Date().toISOString()+' · 回执已送达');console.log('[星枢回执] 已送达');}
+   else {write('gzd_board_last_report',new Date().toISOString()+' · 上报未确认，已保留待重试');console.log('[星枢回执] 上报未确认；不改变签到结果');}
+   if(timer && typeof clearTimeout==='function')clearTimeout(timer);finish();
+  });}catch(_){if(timer && typeof clearTimeout==='function')clearTimeout(timer);write('gzd_board_last_report','上报未确认，已保留待重试');finish();}
+ }
+ return {event,done};
+})();
+
 /** 星枢 V2EX 多账号签到。仅领取每日登录奖励。凭证仅保存在 Loon 本机。 */
 (function () {
   'use strict';
   // Legacy cached capture rules must pass through without inspecting login traffic.
-  if (typeof $request !== 'undefined' && (typeof $argument !== 'string' || $argument !== 'mode=capture-only')) { $done({}); return; }
+  if (typeof $request !== 'undefined' && (typeof $argument !== 'string' || $argument !== 'mode=capture-only')) { gzdReport.done({}); return; }
   const VERSION = 'v2ex6', KEY = 'gzd_v2ex_accounts', STATE = 'gzd_v2ex_state';
   const store = typeof $persistentStore !== 'undefined' ? $persistentStore : null;
   const read = k => store ? store.read(k) : null;
@@ -172,7 +206,7 @@
   }
   async function run() {
     const lock = parse(read('gzd_v2ex_lock'), {});
-    if (lock.time && Date.now() - lock.time < 300000) { if (manual) notify('已有任务执行中', '本轮未重复启动'); return; }
+    if (lock.time && Date.now() - lock.time < 300000) { gzdReport.event('skipped','','concurrent'); if (manual) notify('已有任务执行中', '本轮未重复启动'); return; }
     let list = accounts(), ledger = parse(read(STATE), {});
     const remove = names('delete_accounts');
     if (remove.length) {
@@ -180,17 +214,17 @@
       write(KEY, list); write(STATE, ledger); const c = parse(read('gzd_v2ex'), {}); c.delete_accounts = ''; write('gzd_v2ex', c);
     }
     summary(list);
-    if (!enabled('enabled', true)) { if (manual) notify('自动签到已关闭', '请在 BoxJS 开启 V2EX 自动签到'); return; }
-    if (!list.length) { notify('尚未获取账号', '先正常登录，再开启V2EX临时凭证捕获插件，刷新每日奖励页；捕获后关闭临时插件。'); return; }
+    if (!enabled('enabled', true)) { gzdReport.event('skipped','','disabled'); if (manual) notify('自动签到已关闭', '请在 BoxJS 开启 V2EX 自动签到'); return; }
+    if (!list.length) { gzdReport.event('unconfigured','','missing_credentials'); notify('尚未获取账号', '先正常登录，再开启V2EX临时凭证捕获插件，刷新每日奖励页；捕获后关闭临时插件。'); return; }
     const id = Date.now() + ':' + Math.random(); write('gzd_v2ex_lock', { id, time: Date.now() }); deadline = Date.now() + 240000;
     const results = [], disabled = names('disabled_accounts'); let failure = false;
     try {
       for (const account of list) {
         const key = accountId(account.username);
-        if (disabled.includes(key)) { results.push(account.username + '：已暂停'); continue; }
-        if (!manual && ledger[key] && ledger[key].day === day() && ledger[key].status === 'verified') { results.push(account.username + '：今日已有成功记录'); continue; }
-        try { results.push(account.username + '：' + await checkOne(account, ledger)); }
-        catch (e) { failure = true; results.push(account.username + '：' + (e && e.message || '执行失败')); }
+        if (disabled.includes(key)) { gzdReport.event('skipped',key,'disabled'); results.push(account.username + '：已暂停'); continue; }
+        if (!manual && ledger[key] && ledger[key].day === day() && ledger[key].status === 'verified') { gzdReport.event('already',key,'cached'); results.push(account.username + '：今日已有成功记录'); continue; }
+        try { const outcome=await checkOne(account, ledger); gzdReport.event(/今日已签到/.test(outcome)?'already':'success',key); results.push(account.username + '：' + outcome); }
+        catch (e) { gzdReport.event(/未确认|超时|网络/.test(e&&e.message||'')?'unknown':'failed',key); failure = true; results.push(account.username + '：' + (e && e.message || '执行失败')); }
         // Merge just this account, preserving accounts concurrently captured by another script.
         const live = accounts(), i = live.findIndex(x => accountId(x.username) === key);
         if (i >= 0 && live[i].capturedAt === account.capturedAt) { live[i] = account; write(KEY, live); }
@@ -200,12 +234,12 @@
       notify(failure ? '部分账号失败或未确认' : '账号签到检查完成', results.join('\n'));
     } finally { if (parse(read('gzd_v2ex_lock'), {}).id === id) write('gzd_v2ex_lock', ''); }
   }
-  if (typeof $request !== 'undefined') { try { capture(); } catch (_) { console.log('[V2EX] 捕获未完成，未修改网页'); notify('捕获未保存 ' + VERSION, '捕获处理异常，请检查Loon本机存储；网页已原样放行。', true); } $done({}); }
+  if (typeof $request !== 'undefined') { try { capture(); } catch (_) { console.log('[V2EX] 捕获未完成，未修改网页'); notify('捕获未保存 ' + VERSION, '捕获处理异常，请检查Loon本机存储；网页已原样放行。', true); } gzdReport.done({}); }
   else if (mode('diagnose')) {
     const list = accounts(); summary(list);
-    notify('登录兼容模式 ' + VERSION, '已保存账号：' + list.length + '\n最近请求：' + (read('gzd_v2ex_request_seen_at') || '未命中') + '\n最近响应：' + (read('gzd_v2ex_response_seen_at') || '未命中') + '\n捕获状态：' + (read('gzd_v2ex_capture_status') || '无记录，请开启星枢凭证 · V2EX并刷新页面') + '\n先正常登录，再临时开启V2EX临时凭证捕获插件，刷新每日奖励页；捕获后关闭临时插件。已有账号仍可定时签到。', true); $done();
+    notify('登录兼容模式 ' + VERSION, '已保存账号：' + list.length + '\n最近请求：' + (read('gzd_v2ex_request_seen_at') || '未命中') + '\n最近响应：' + (read('gzd_v2ex_response_seen_at') || '未命中') + '\n捕获状态：' + (read('gzd_v2ex_capture_status') || '无记录，请开启星枢凭证 · V2EX并刷新页面') + '\n先正常登录，再临时开启V2EX临时凭证捕获插件，刷新每日奖励页；捕获后关闭临时插件。已有账号仍可定时签到。', true); gzdReport.done();
   }
-  else if (mode('notify-test')) { notify('通知测试', '仅测试 Loon 通知，不执行签到。', true); $done(); }
-  else if (mode('capture')) { notify('自动捕获入口', '正常登录后临时开启V2EX临时凭证捕获插件，刷新每日奖励页，捕获后关闭。'); $done(); }
-  else run().catch(() => notify('初始化失败', '请检查 Loon 本机存储及脚本运行状态')).finally(() => $done());
+  else if (mode('notify-test')) { notify('通知测试', '仅测试 Loon 通知，不执行签到。', true); gzdReport.done(); }
+  else if (mode('capture')) { notify('自动捕获入口', '正常登录后临时开启V2EX临时凭证捕获插件，刷新每日奖励页，捕获后关闭。'); gzdReport.done(); }
+  else run().catch(() => {gzdReport.event('failed'); return notify('初始化失败', '请检查 Loon 本机存储及脚本运行状态');}).finally(() => gzdReport.done());
 })();

@@ -1,0 +1,315 @@
+{
+  "at": "2026-12-14 12:05:07",
+  "items": [
+    {
+      "id": "mac.workbuddy",
+      "name": "WorkBuddy",
+      "note": "等待真实执行回执；任务配置不代表已签到",
+      "platform": "mac",
+      "records": {
+        "2026-11-30": {
+          "accounts": [
+            {
+              "at": "2026-11-30T12:05:07.080+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-11-30T12:05:07.080+00:00",
+          "code": "already",
+          "note": "20:05:07 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-01": {
+          "accounts": [
+            {
+              "at": "2026-12-01T12:05:03.034+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-01T12:05:03.034+00:00",
+          "code": "already",
+          "note": "20:05:03 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-02": {
+          "accounts": [
+            {
+              "at": "2026-12-02T12:05:05.543+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-02T12:05:05.543+00:00",
+          "code": "already",
+          "note": "20:05:05 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-03": {
+          "accounts": [
+            {
+              "at": "2026-12-03T12:05:06.014+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-03T12:05:06.014+00:00",
+          "code": "already",
+          "note": "20:05:06 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-04": {
+          "accounts": [
+            {
+              "at": "2026-12-04T12:05:05.133+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-04T12:05:05.133+00:00",
+          "code": "already",
+          "note": "20:05:05 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-05": {
+          "accounts": [
+            {
+              "at": "2026-12-05T12:05:08.231+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-05T12:05:08.231+00:00",
+          "code": "already",
+          "note": "20:05:08 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-06": {
+          "accounts": [
+            {
+              "at": "2026-12-06T12:05:08.981+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-06T12:05:08.981+00:00",
+          "code": "already",
+          "note": "20:05:08 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-07": {
+          "accounts": [
+            {
+              "at": "2026-12-07T12:05:06.753+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-07T12:05:06.753+00:00",
+          "code": "already",
+          "note": "20:05:06 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-08": {
+          "accounts": [
+            {
+              "at": "2026-12-08T12:05:06.928+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-08T12:05:06.928+00:00",
+          "code": "already",
+          "note": "20:05:06 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-09": {
+          "accounts": [
+            {
+              "at": "2026-12-09T12:05:06.026+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-09T12:05:06.026+00:00",
+          "code": "already",
+          "note": "20:05:06 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-10": {
+          "accounts": [
+            {
+              "at": "2026-12-10T12:05:03.463+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-10T12:05:03.463+00:00",
+          "code": "already",
+          "note": "20:05:03 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-11": {
+          "accounts": [
+            {
+              "at": "2026-12-11T12:05:04.418+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-11T12:05:04.418+00:00",
+          "code": "already",
+          "note": "20:05:04 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-12": {
+          "accounts": [
+            {
+              "at": "2026-12-12T12:05:06.646+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-12T12:05:06.646+00:00",
+          "code": "already",
+          "note": "20:05:06 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-13": {
+          "accounts": [
+            {
+              "at": "2026-12-13T12:05:02.770+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-13T12:05:02.770+00:00",
+          "code": "already",
+          "note": "20:05:02 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        },
+        "2026-12-14": {
+          "accounts": [
+            {
+              "at": "2026-12-14T04:05:07.479+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-14T04:05:07.479+00:00",
+          "code": "already",
+          "note": "12:05:07 · 今日已签到",
+          "runs": [],
+          "status": "ok"
+        }
+      },
+      "source": "Mac mini · 每日签到"
+    },
+    {
+      "id": "mac.qoder",
+      "name": "Qoder CN",
+      "note": "等待真实执行回执；任务配置不代表已签到",
+      "platform": "mac",
+      "records": {},
+      "source": "Mac mini · 等待当前设备回执"
+    },
+    {
+      "id": "github.tieba",
+      "name": "百度贴吧",
+      "note": "等待真实执行回执；任务配置不代表已签到",
+      "platform": "github",
+      "records": {
+        "2026-12-13": {
+          "accounts": [
+            {
+              "at": "2026-12-13T12:23:19.000+00:00",
+              "code": "partial",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-13T12:23:19.000+00:00",
+          "code": "partial",
+          "note": "20:23:19 · 部分异常 · 成功211 / 已签0 / 异常8",
+          "runs": [
+            "49108630508:1"
+          ],
+          "status": "bad"
+        }
+      },
+      "source": "GitHub Actions · 08:00"
+    },
+    {
+      "id": "github.cmcc",
+      "name": "中国移动",
+      "note": "等待真实执行回执；任务配置不代表已签到",
+      "platform": "github",
+      "records": {},
+      "source": "GitHub Actions · 08:35"
+    },
+    {
+      "id": "github.quark",
+      "name": "夸克网盘",
+      "note": "等待真实执行回执；任务配置不代表已签到",
+      "platform": "github",
+      "records": {},
+      "source": "GitHub Actions · 08:50"
+    },
+    {
+      "id": "loon.tuhu",
+      "name": "途虎养车",
+      "note": "等待真实执行回执；任务配置不代表已签到",
+      "platform": "loon",
+      "records": {},
+      "source": "Loon · 07:17"
+    },
+    {
+      "id": "loon.bottle",
+      "name": "瓶子 / 瓶心",
+      "note": "等待真实执行回执；任务配置不代表已签到",
+      "platform": "loon",
+      "records": {},
+      "source": "Loon · 08:05 / 09:05 / 12:05"
+    },
+    {
+      "id": "loon.mi",
+      "name": "小米社区",
+      "note": "等待真实执行回执；任务配置不代表已签到",
+      "platform": "loon",
+      "records": {},
+      "source": "Loon · 08:20"
+    },
+    {
+      "id": "loon.cmcc",
+      "name": "中国移动",
+      "note": "等待真实执行回执；任务配置不代表已签到",
+      "platform": "loon",
+      "records": {},
+      "source": "Loon · 08:23"
+    },
+    {
+      "id": "loon.v2ex",
+      "name": "V2EX 多账号",
+      "note": "等待真实执行回执；任务配置不代表已签到",
+      "platform": "loon",
+      "records": {},
+      "source": "Loon · 08:40 / 12:40"
+    }
+  ],
+  "schema": 1,
+  "timezone": "Asia/Shanghai"
+}

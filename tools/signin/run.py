@@ -2,6 +2,7 @@
 import contextlib, datetime, importlib.util, io, json, os, re, sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
+RESULTS=[]
 REQUIRED={'cmcc':['CMCC_APP_TOKEN','CMCC_PHONE','CMCC_PROVINCE_CODE','CMCC_CITY_CODE'],'quark':['COOKIE_QUARK']}
 def load(path,name):
  spec=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
@@ -54,16 +55,24 @@ def quark(inspect=False):
     check=account.get_growth_info()
     if not check or not check.get('cap_sign',{}).get('sign_daily'):raise ValueError('服务端未确认')
     status='签到成功（已核验）'
+   RESULTS.append({'status':'already' if '已签到' in status else 'success' if '成功' in status else 'skipped','account':'account-'+str(i),'at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
    results.append(f'账号{i}：{status}')
-  except Exception:failed=True;results.append(f'账号{i}：失败或未确认，请检查凭证及服务状态')
+  except Exception:
+   RESULTS.append({'status':'unknown','account':'account-'+str(i),'at':datetime.datetime.now(datetime.timezone.utc).isoformat()});failed=True;results.append(f'账号{i}：失败或未确认，请检查凭证及服务状态')
  if failed:raise ValueError('；'.join(results))
  return '；'.join(results)
+def save_receipts(provider,mode):
+ if mode!='sign' or not os.getenv('SIGN_RESULT_PATH'):return
+ safe=[{k:e[k] for k in ['status','account','at'] if k in e} for e in RESULTS]
+ Path(os.environ['SIGN_RESULT_PATH']).write_text(json.dumps({'events':safe}))
 def main():
+ RESULTS.clear()
  provider=sys.argv[1];mode=sys.argv[2] if len(sys.argv)>2 else 'sign'
  if provider not in REQUIRED or mode not in ['validate','inspect','sign']:raise SystemExit('参数无效')
  missing=[k for k in REQUIRED[provider] if not os.getenv(k,'').strip()]
  if missing:
   message='待配置GitHub Secrets：'+', '.join(missing);print(message)
+  RESULTS.append({'status':'unconfigured','account':'default','at':datetime.datetime.now(datetime.timezone.utc).isoformat()});save_receipts(provider,mode)
   if os.getenv('GITHUB_STEP_SUMMARY'):Path(os.environ['GITHUB_STEP_SUMMARY']).write_text(message+'\n')
   return 0 if mode=='validate' else 1
  for k in REQUIRED[provider]:mask_secret(os.environ[k])
@@ -72,8 +81,11 @@ def main():
   print('配置字段齐全；未联网、未签到');return 0
  try:
   result=globals()[provider](mode=='inspect');message=provider+'：'+result;print(message)
+  if not RESULTS:RESULTS.append({'status':'already' if '今日已签到' in result else 'success','account':'default','at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
   if os.getenv('GITHUB_STEP_SUMMARY'):Path(os.environ['GITHUB_STEP_SUMMARY']).write_text(message+'\n')
   return 0
  except Exception:
+  if not RESULTS:RESULTS.append({'status':'unknown','account':'default','at':datetime.datetime.now(datetime.timezone.utc).isoformat()})
   print(provider+'：签到失败或未确认；为保护凭证不输出原始响应和网络异常');return 1
+ finally:save_receipts(provider,mode)
 if __name__=='__main__':raise SystemExit(main())

@@ -1,42 +1,25 @@
-import json, datetime as dt
+"""Refresh local dashboard from live receipts and safe local observations."""
+import datetime as dt,json,os,re,urllib.request
 from pathlib import Path
-import re
-
-root = Path(__file__).resolve().parent
-tz = dt.timezone(dt.timedelta(hours=8))
-now = dt.datetime.now(tz)
-logs = Path.home() / 'Library/Logs/WorkBuddyAutoSignin'
-items = []
-page = root / 'dashboard.html'
-old = {}
-if page.exists():
-    seed = re.search(r'<script id="seed" type="application/json">(.*?)</script>', page.read_text())
-    if seed:
-        old = {t['id']: t.get('records', {}) for t in json.loads(seed[1])['items']}
-
-def add(uid, name, source, note, file=None):
-    records = old.get(uid, {})
-    if file and (logs / file).is_file():
-        path = logs / file
-        stamp = dt.datetime.fromtimestamp(path.stat().st_mtime, tz)
-        try:
-            code = json.loads(path.read_text().strip().splitlines()[-1])['result']
-            status, msg = {
-                'CLAIMED': ('ok','领取成功'), 'ALREADY': ('ok','已签到'),
-                'NETWORK': ('bad','网络不可达'), 'INACTIVE': ('unknown','活动未开放'),
-                'AUTH_REJECTED': ('bad','登录已过期' if uid=='q' else '认证被拒绝 · HTTP 401')
-            }.get(code, ('unknown','未识别的结果'))
-            records[str(stamp.date())] = dict(status=status, note=stamp.strftime('%H:%M · ')+msg)
-        except (ValueError, IndexError, KeyError, TypeError):
-            pass
-    items.append(dict(id=uid, name=name, source=source, note=note, records=records))
-
-add('w','WorkBuddy','Mac · 00:05','暂无本机回执','signin.log')
-add('q','Qoder CN','Mac · 10 / 11 / 15 / 19 / 23 时 05 分','暂无本机回执','qoder.log')
-add('tb','百度贴吧','GitHub Actions · 08:00','请查看 GitHub Actions 或手动记录')
-for uid, name, times in [('th','途虎养车','07:17'),('b','瓶子 / 瓶心','08:05 · 09:05 · 12:05'),('mi','小米社区','08:20'),('v','V2EX','08:40 · 12:40')]:
-    add(uid,name,'Loon · '+times,'仅核实定时配置，等待手机回执')
-seed = json.dumps(dict(items=items,at=now.strftime('%Y-%m-%d %H:%M')),ensure_ascii=False).replace('<',r'\u003c')
-html = (root/'index.html').read_text().replace('{"items":[],"at":""}',seed)
-page.write_text(html)
-page.chmod(0o600)
+from mac_reporter import read_events,check_disk
+check_disk()
+root=Path(__file__).resolve().parent;os.umask(0o077);tz=dt.timezone(dt.timedelta(hours=8));now=dt.datetime.now(tz)
+try:
+ with urllib.request.urlopen('https://proxy.231127.xyz:8443/api/checkin-board',timeout=12) as response:seed=json.load(response)
+except Exception:
+ seed={'items':[],'at':''};page=root/'dashboard.html'
+ if page.exists():
+  m=re.search(r'<script id="seed" type="application/json">(.*?)</script>',page.read_text())
+  if m:seed=json.loads(m[1])
+ if not seed['items']:
+  seed['items']=[dict(id=t['id'],name=t['name'],source=t['plan'],note='等待真实执行回执',records={}) for t in json.loads((root/'catalog.json').read_text())]
+for task,paths in [('mac.workbuddy',[Path.home()/'Library/Application Support/workbuddy-auto-signin/logs/signin.log',Path.home()/'Library/Logs/WorkBuddyAutoSignin/signin.log']),('mac.qoder',[Path.home()/'Library/Logs/WorkBuddyAutoSignin/qoder.log'])]:
+ item=next((i for i in seed['items'] if i['id']==task),None)
+ if not item:continue
+ for path in paths:
+  for e in read_events(path,task):
+   when=dt.datetime.fromisoformat(e['at']).astimezone(tz);day=when.date().isoformat();prior=item['records'].get(day,{})
+   if prior.get('at','')>e['at']:continue
+   status='ok' if e['status'] in ['success','already'] else 'bad' if e['status']=='failed' else 'unknown'
+   item['records'][day]={'at':e['at'],'status':status,'code':e['status'],'note':when.strftime('%H:%M:%S')+' · 本机真实日志回执'}
+seed['at']=now.strftime('%Y-%m-%d %H:%M:%S');encoded=json.dumps(seed,ensure_ascii=False).replace('<',r'\u003c');html=(root/'index.html').read_text().replace('{"items":[],"at":""}',encoded);page=root/'dashboard.html';page.write_text(html);page.chmod(0o600);print('签到日历已刷新：'+str(page))

@@ -1,3 +1,37 @@
+/* Generated into each Loon producer. Never contains authentication material. */
+var gzdReport = (function () {
+ const task = 'loon.mi', originalDone = typeof $done === 'function' ? $done : function(){}, arg = typeof $argument === 'string' ? $argument : '';
+ const active = typeof $request === 'undefined' && !/(?:^|&)mode=(?:capture(?:-only)?|notify-test|diagnose|inspect)(?:&|$)/.test(arg);
+ const read = k => { try { return typeof $persistentStore !== 'undefined' ? $persistentStore.read(k) : ''; } catch (_) { return ''; } };
+ const write = (k,v) => { try { if (typeof $persistentStore !== 'undefined') $persistentStore.write(typeof v==='string'?v:JSON.stringify(v),k); } catch (_) {} };
+ const match = /(?:^|&)board_token=([A-Za-z0-9_-]{40,128})(?:&|$)/.exec(arg);
+ const token = match ? match[1] : read('gzd_board_token');
+ if (match) write('gzd_board_token',token);
+ const outbox = 'gzd_board_outbox_'+task.replace(/\./g,'_');
+ const queue = {}, run = Date.now().toString(36)+':'+Math.random().toString(36).slice(2,10); let ended=false;
+ const allowed = ['success','already','failed','partial','unconfigured','skipped','unknown'];
+ function alias(value) { if(!value)return 'default';let a=2166136261,b=5381;for(let i=0;i<value.length;i++){a=Math.imul(a^value.charCodeAt(i),16777619);b=Math.imul(b,33)^value.charCodeAt(i);}return 'a'+(a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0'); }
+ function event(status,account,reason) { if(!active || !allowed.includes(status))return;const id=alias(account||'');queue[id]={task,status,at:new Date().toISOString(),account:id,run,reason:reason||'business',id:task+':'+run+':'+id}; }
+ function done(value) {
+  if(ended)return;ended=true;
+  if(!active || !/^[A-Za-z0-9_-]{40,128}$/.test(token||'') || typeof $httpClient==='undefined'){originalDone(value);return;}
+  if(!Object.keys(queue).length)event('unknown','','no_receipt');
+  let previous=[];try{previous=JSON.parse(read(outbox)||'[]');}catch(_){}
+  if(!Array.isArray(previous))previous=[];
+  const pending=previous.concat(Object.values(queue)), batch=pending.slice(0,100), ids=new Set(batch.map(e=>e.id));
+  write(outbox,pending);let finished=false;
+  const finish=()=>{if(finished)return;finished=true;originalDone(value);};
+  const timer = typeof setTimeout === 'function' ? setTimeout(finish,6000) : null;
+  try {$httpClient.post({url:'https://proxy.231127.xyz:8443/api/checkin/events',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({events:batch}),timeout:5000,'auto-cookie':false,'auto-redirect':false},(error,res,body)=>{
+   let accepted=false;try{accepted=!error&&Number(res.statusCode||res.status)===200&&JSON.parse(body).ok===true;}catch(_){}
+   if(accepted){let live=[];try{live=JSON.parse(read(outbox)||'[]');}catch(_){}write(outbox,Array.isArray(live)?live.filter(e=>!ids.has(e.id)):[]);write('gzd_board_last_report',new Date().toISOString()+' · 回执已送达');console.log('[星枢回执] 已送达');}
+   else {write('gzd_board_last_report',new Date().toISOString()+' · 上报未确认，已保留待重试');console.log('[星枢回执] 上报未确认；不改变签到结果');}
+   if(timer && typeof clearTimeout==='function')clearTimeout(timer);finish();
+  });}catch(_){if(timer && typeof clearTimeout==='function')clearTimeout(timer);write('gzd_board_last_report','上报未确认，已保留待重试');finish();}
+ }
+ return {event,done};
+})();
+
 /** 小米社区微信小程序签到 / Loon，2026-11-15 抓包兼容版。
  * 本机捕获 Cookie + wx_vip_ph，保存响应轮换凭据；无内置账号，不重放微信一次性登录票据。
  * 只执行 WECHAT_CHECKIN_TASK；不包含浏览、点赞、评论或其他成长任务。
@@ -51,6 +85,7 @@
     return (v >>> 0).toString(16);
   }
   function notify(kind, title, text, force) {
+    if(['success','failure','waiting'].includes(kind))gzdReport.event(kind==='success'?(/今日已签到/.test(title)?'already':'success'):kind==='failure'?'failed':/凭证/.test(title)?'unconfigured':'skipped');
     log(title + "：" + text);
     if (!force && !on("notifications", true)) return;
     const key = "gzd_mi_community_notice_" + hash(kind + title + text);
@@ -404,6 +439,7 @@
   }
   async function run() {
     if (!on("enabled", true)) {
+      gzdReport.event("skipped", "", "disabled");
       if (manual)
         notify("waiting", "签到已关闭", "请在 BoxJS 开启小米社区签到。");
       return;
@@ -427,6 +463,7 @@
     const key = day() + ":" + account;
     const lock = parse(read("gzd_mi_community_lock"), {});
     if (lock.time && Date.now() - lock.time < 120e3) {
+      gzdReport.event("skipped", "", "concurrent");
       if (manual) notify("waiting", "已有签到执行中", "本次未重复启动。");
       return;
     }
@@ -534,14 +571,14 @@
   }
   if (mode("notify-test")) {
     notify("test", "通知测试", "仅测试 Loon 本机通知，不调用签到接口。", true);
-    $done();
+    gzdReport.done();
   } else if (typeof $request !== "undefined") {
     try {
       capture();
     } catch (_) {
       log("捕获未完成，本次没有修改业务请求");
     }
-    $done({});
+    gzdReport.done({});
   } else if (mode("capture")) {
     notify(
       "waiting",
@@ -549,7 +586,7 @@
       "请保持插件启用，打开小米社区微信小程序签到页；手动执行请选择“小米社区手动签到”。",
       true,
     );
-    $done();
+    gzdReport.done();
   } else
     run()
       .catch((error) =>
@@ -559,5 +596,5 @@
           error && error.message ? error.message : "本地存储异常",
         ),
       )
-      .finally(() => $done());
+      .finally(() => gzdReport.done());
 })();

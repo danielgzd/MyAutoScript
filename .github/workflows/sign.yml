@@ -96,3 +96,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SIGN_RESULT_PATH: ${{ runner.temp }}/tieba-result.json
         run: python scripts/update_sign_readme.py
+
+      - name: 上报实际签到回执（不改变业务结果）
+        if: always()
+        continue-on-error: true
+        env:
+          CHECKIN_REPORT_TOKEN: ${{ secrets.CHECKIN_REPORT_TOKEN }}
+          CHECKIN_TASK: github.tieba
+          CHECKIN_CONFIG_READY: 'true'
+          CHECKIN_ENVIRONMENT_ONLY: ${{ inputs.environment_only }}
+          CHECKIN_RECEIPT_PATH: ${{ runner.temp }}/checkin-receipts.json
+          SIGN_RESULT_PATH: ${{ runner.temp }}/tieba-result.json
+        run: python3 tools/checkin-board/report.py
+      - name: 保留脱敏回执以便补报
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkin-receipts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/checkin-receipts.json
+          if-no-files-found: ignore
+          retention-days: 14

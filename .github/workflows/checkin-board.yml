@@ -1,0 +1,33 @@
+name: Checkin Board Sync
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Auto Sign Tasks, 中国移动签到, 夸克网盘签到]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: checkin-board-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: 验证回执隔离、真实性和补报逻辑
+        run: |
+          python3 -m unittest discover -s tests -p checkin_board_test.py -v
+          node --test tests/loon-report.test.js
+      - name: 补报脱敏回执并同步README
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKIN_REPORT_TOKEN: ${{ secrets.CHECKIN_REPORT_TOKEN }}
+        run: python3 tools/checkin-board/sync.py

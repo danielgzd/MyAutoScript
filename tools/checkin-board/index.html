@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' https://proxy.231127.xyz:8443; base-uri 'none'; form-action 'none'">
 <title>星枢 · 签到日历</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#192744;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{max-width:1160px;margin:auto;padding:26px 4%}nav,header,.row,section,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}nav{margin-bottom:26px}strong{font-size:19px}i{display:inline-grid;place-items:center;width:37px;height:37px;background:#4654d9;color:white;border-radius:12px;font:bold 18px system-ui;margin-right:9px}button,input,select{font:inherit;color:inherit;border:1px solid #e1e5ef;border-radius:10px;background:white;padding:8px 13px;cursor:pointer}button:hover{border-color:#6877ec}.primary,.selected{background:#4654d9;color:white;border-color:transparent}header{background:linear-gradient(112deg,#222b62,#525cda);border-radius:22px;padding:30px 4%;color:white;flex-wrap:wrap}h1{font-size:32px;margin:5px 0}header small{color:#dde1ff}.ring{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#72edc2 var(--p),#ffffff30 0)}.ring b{width:94px;height:94px;display:grid;place-items:center;border-radius:50%;background:#39449e;font-size:24px}section{margin:26px 0 16px;flex-wrap:wrap}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{padding:6px 10px}article,dialog{background:white;border-radius:17px;padding:21px;border:1px solid #e6eaf3;box-shadow:0 4px 12px #34427304}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}article{min-width:0}h2{font-size:17px;margin:0;overflow-wrap:anywhere}small,footer,p{color:#68768e;font-size:13px}p{min-height:22px}.badge{white-space:nowrap;padding:4px 9px;border-radius:8px;font-size:12px}.unknown{background:#eef1f6;color:#586783}.ok{background:#d5f6ea;color:#09694b}.bad{background:#ffebea;color:#af3736}.week{display:flex;justify-content:space-between;margin:15px 0;gap:5px}.week span{text-align:center;flex:1;font-size:12px;border-radius:6px;padding:5px 0}.week span:last-child{outline:1px solid #919dd9}footer{margin:22px 0;flex-wrap:wrap}dialog{width:min(420px,94%);color:inherit}dialog::backdrop{background:#15234760}label{display:block;margin:16px 0}input,select{width:100%;margin-top:5px}#warning{color:#a33430}#query{width:180px;margin:0}@media(max-width:600px){main{padding:16px}header{padding:20px}.ring{width:76px;height:76px}.ring b{width:63px;height:63px;font-size:18px}h1{font-size:24px}#query{width:100%}article{padding:17px}}
 </style>
 <main>
-<nav><strong><i>✓</i>星枢签到</strong><button class="primary" id="add">＋ 添加任务</button></nav>
+<nav><strong><i>✓</i>星枢签到</strong><div class="row"><button id="refresh">刷新回执</button><button class="primary" id="add">＋ 添加任务</button></div></nav>
 <header><div><small id="date"></small><h1 id="total"></h1><div id="summary"></div></div><div class="ring"><b id="percent"></b></div></header>
 <section><div class="tabs" id="tabs"></div><input type="search" placeholder="搜索任务或来源" id="query" aria-label="搜索"></section>
 <div id="warning" role="alert"></div><div id="grid"></div>
@@ -30,9 +30,12 @@ const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'})
 const key='checkin-v1:'+location.pathname
 let data={custom:[],manual:{}}, today, filter='all', current
 try{data=JSON.parse(localStorage.getItem(key))||data}catch{$('warning').textContent='无法读取本地存储'}
+const legacyIds={w:'mac.workbuddy',q:'mac.qoder',tb:'github.tieba',th:'loon.tuhu',b:'loon.bottle',mi:'loon.mi',v:'loon.v2ex'}
+for(const k of Object.keys(data.manual||{})){const [id,day]=k.split('@');if(legacyIds[id]){const next=legacyIds[id]+'@'+day;if(!data.manual[next])data.manual[next]=data.manual[k]}}
 const items=()=>seed.items.concat(data.custom)
 const result=(t,d)=>data.manual[t.id+'@'+d]||t.records?.[d]?.status||'unknown'
-const labels={all:'全部',bad:'异常',unknown:'无回执',ok:'已签到'}
+const labels={all:'全部',bad:'异常',unknown:'待处理 / 无回执',ok:'已签到'}
+const codes={success:'签到成功',already:'今日已签到',failed:'签到失败',partial:'部分异常',unconfigured:'待配置',skipped:'已暂停 / 跳过',unknown:'结果待确认'}
 function el(parent,tag,txt,cls=''){
  const n=document.createElement(tag);n.textContent=txt;n.className=cls;parent.append(n);return n
 }
@@ -46,17 +49,18 @@ function draw(){
  $('summary').textContent=counts.bad+' 项异常　·　'+counts.unknown+' 项无回执'
  $('percent').textContent=pct
  $('percent').parentNode.style.setProperty('--p',counts.all?pct:'0%')
- $('stamp').textContent=seed.at?'自动数据快照 '+seed.at:'仅保存在此浏览器'
+ $('stamp').textContent=seed.at?'最近回执刷新 '+seed.at+'（北京时间）':'尚未取得自动回执'
  $('tabs').replaceChildren();$('grid').replaceChildren()
  for(const k in labels)el($('tabs'),'button',labels[k]+' '+counts[k],filter===k?'selected':'').onclick=()=>{filter=k;draw()}
  for(const t of list){
   const s=result(t,today)
   if((filter!=='all'&&filter!==s)||!(t.name+' '+t.source).toLowerCase().includes($('query').value.trim().toLowerCase()))continue
   const card=el($('grid'),'article',''),top=el(card,'div','','row')
-  el(top,'h2',t.name);el(top,'span',labels[s],'badge '+s)
+  el(top,'h2',t.name);el(top,'span',data.manual[t.id+'@'+today]?labels[s]:(codes[t.records?.[today]?.code]||labels[s]),'badge '+s)
   el(card,'small',t.source||'手动记录')
   const r=t.records?.[today]
   el(card,'p',data.manual[t.id+'@'+today]?'手动记录':r?.note||t.note||'暂无今日结果')
+  if(r?.accounts?.length>1){const details=el(card,'details','');el(details,'summary','查看 '+r.accounts.length+' 个账号结果');r.accounts.forEach((a,i)=>el(details,'p','账号 · '+a.id.slice(-6)+'：'+(codes[a.code]||'待确认')))}
   const week=el(card,'div','','week')
   for(let i=6;i>=0;i--){
    const d=fmt.format(new Date(Date.parse(today+'T04:00Z')-i*86400000)),v=result(t,d)
@@ -98,5 +102,16 @@ $('remove').onclick=()=>{
 $('cancel').onclick=()=>$('edit').close()
 $('add').onclick=()=>openForm()
 $('query').oninput=draw
-draw();setInterval(()=>{if(today!==fmt.format(new Date()))draw()},30000)
+async function refreshReceipts(){
+ $('refresh').disabled=true
+ try{
+  const response=await fetch('https://proxy.231127.xyz:8443/api/checkin-board',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)})
+  if(!response.ok)throw Error('http')
+  const value=await response.json();if(value.schema!==1||!Array.isArray(value.items))throw Error('schema')
+  seed.items=value.items;seed.at=value.at;$('warning').textContent='';draw()
+ }catch{$('warning').textContent='暂时无法刷新回执，保留已有记录；这不代表签到失败。'}
+ finally{$('refresh').disabled=false}
+}
+$('refresh').onclick=refreshReceipts
+draw();refreshReceipts();setInterval(refreshReceipts,60000);setInterval(()=>{if(today!==fmt.format(new Date()))draw()},30000)
 </script></html>

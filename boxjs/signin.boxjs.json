@@ -371,6 +371,37 @@
         }
       ],
       "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-quark-actions-cookie.js?v=20261214-quark1"
+    },
+    {
+      "id": "gzd_checkin_board",
+      "name": "签到结果回执",
+      "desc": "仅上报任务、匿名账号、状态和完成时间；不上传Cookie或日志。关闭捕获不影响结果上报。",
+      "keys": [
+        "gzd_board_token",
+        "gzd_board_last_report",
+        "gzd_board_outbox_loon_bottle",
+        "gzd_board_outbox_loon_mi",
+        "gzd_board_outbox_loon_v2ex",
+        "gzd_board_outbox_loon_cmcc",
+        "gzd_board_outbox_loon_tuhu"
+      ],
+      "settings": [
+        {
+          "id": "gzd_board_last_report",
+          "name": "最近回执上报状态",
+          "val": "",
+          "type": "text",
+          "desc": "上报失败会保留待发送队列，下一次任务完成时重试。"
+        },
+        {
+          "id": "gzd_board_token",
+          "name": "回执上报令牌（仅本机保存）",
+          "val": "",
+          "type": "text",
+          "desc": "服务器私人配置自动提供。不是登录Cookie，不要分享。"
+        }
+      ],
+      "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-checkin-report-diagnose.js?v=20261214-board1"
     }
   ],
   "icon": "https://raw.githubusercontent.com/danielgzd/MyAutoScript/main/assets/xingshu.png",

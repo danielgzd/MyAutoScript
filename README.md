@@ -12,6 +12,29 @@
 <!-- sign-status:end -->
 
 
-## 中国移动云端任务（待配置，未启用）
+## 自动签到与结果回执
 
-已提供独立手动工作流，双重解锁并先只读检查。需要准备的Secrets与登录抓包方法见 [完整配置清单](docs/cmcc-actions-setup.md)。当前没有schedule，不会因提交代码自动签到。
+Mac mini、Loon和GitHub Actions统一回执见[实时签到日历](https://proxy.231127.xyz:8443/checkins/)。接入及状态说明见[看板文档](tools/checkin-board/README.md)。
+
+中国移动与夸克云端任务已部署，缺少Secrets时明确显示待配置，配置说明见[云端签到清单](docs/cloud-signin-setup.md)。
+
+<!-- checkin-board:start -->
+## 星枢 · 签到结果
+
+[打开实时签到日历](https://proxy.231127.xyz:8443/checkins/) · 北京时间 · 仅展示脱敏回执
+
+| 来源与计划 | 任务 | 今日结果 | 最近完成时间 |
+|---|---|---|---|
+| Mac mini · 每日签到 | WorkBuddy | 今日已签到 | 12:05:07 |
+| Mac mini · 等待当前设备回执 | Qoder CN | 待回执 | — |
+| GitHub Actions · 08:00 | 百度贴吧 | 待回执 | — |
+| GitHub Actions · 08:35 | 中国移动 | 待回执 | — |
+| GitHub Actions · 08:50 | 夸克网盘 | 待回执 | — |
+| Loon · 07:17 | 途虎养车 | 待回执 | — |
+| Loon · 08:05 / 09:05 / 12:05 | 瓶子 / 瓶心 | 待回执 | — |
+| Loon · 08:20 | 小米社区 | 待回执 | — |
+| Loon · 08:23 | 中国移动 | 待回执 | — |
+| Loon · 08:40 / 12:40 | V2EX 多账号 | 待回执 | — |
+
+上报失败不等于签到失败；配置检查不算签到成功。实时页面每分钟刷新，仓库快照在Actions完成后及每30分钟更新。
+<!-- checkin-board:end -->

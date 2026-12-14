@@ -1,0 +1,12 @@
+[
+ {"id":"mac.workbuddy","name":"WorkBuddy","source":"mac","plan":"Mac mini · 每日签到"},
+ {"id":"mac.qoder","name":"Qoder CN","source":"mac","plan":"Mac mini · 等待当前设备回执"},
+ {"id":"github.tieba","name":"百度贴吧","source":"github","plan":"GitHub Actions · 08:00"},
+ {"id":"github.cmcc","name":"中国移动","source":"github","plan":"GitHub Actions · 08:35"},
+ {"id":"github.quark","name":"夸克网盘","source":"github","plan":"GitHub Actions · 08:50"},
+ {"id":"loon.tuhu","name":"途虎养车","source":"loon","plan":"Loon · 07:17"},
+ {"id":"loon.bottle","name":"瓶子 / 瓶心","source":"loon","plan":"Loon · 08:05 / 09:05 / 12:05"},
+ {"id":"loon.mi","name":"小米社区","source":"loon","plan":"Loon · 08:20"},
+ {"id":"loon.cmcc","name":"中国移动","source":"loon","plan":"Loon · 08:23"},
+ {"id":"loon.v2ex","name":"V2EX 多账号","source":"loon","plan":"Loon · 08:40 / 12:40"}
+]
