@@ -25,11 +25,11 @@ Mac mini、Loon和GitHub Actions统一回执见[实时签到日历](https://prox
 
 | 来源与计划 | 任务 | 今日结果 | 最近完成时间 |
 |---|---|---|---|
-| Mac mini · 每日签到 | WorkBuddy | 今日已签到 | 20:05:06 |
+| Mac mini · 每日签到 | WorkBuddy | 签到成功 | 00:05:03 |
 | Mac mini · 等待当前设备回执 | Qoder CN | 待回执 | — |
-| GitHub Actions · 08:00 | 百度贴吧 | 部分异常 | 21:08:55 |
-| GitHub Actions · 08:35 | 中国移动 | 待配置 | 15:38:40 |
-| GitHub Actions · 08:50 | 夸克网盘 | 待配置 | 15:38:41 |
+| GitHub Actions · 08:00 | 百度贴吧 | 待回执 | — |
+| GitHub Actions · 08:35 | 中国移动 | 待回执 | — |
+| GitHub Actions · 08:50 | 夸克网盘 | 待回执 | — |
 | Loon · 07:17 | 途虎养车 | 待回执 | — |
 | Loon · 08:05 / 09:05 / 12:05 | 瓶子 / 瓶心 | 待回执 | — |
 | Loon · 08:20 | 小米社区 | 待回执 | — |
