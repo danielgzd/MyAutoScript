@@ -6,7 +6,7 @@
     {
       "id": "gzd_v2ex",
       "name": "V2EX 多账号每日签到",
-      "desc": "支持多账号自动获取Cookie：先正常登录，再开启独立临时捕获插件并刷新每日奖励页，捕获后关闭。凭证仅存本机。",
+      "desc": "登录后临时开启星枢凭证 · V2EX，刷新首页、奖励页、余额页或设置页即可按用户名保存多账号；成功后关闭捕获插件。",
       "keys": [
         "gzd_v2ex",
         "gzd_v2ex_accounts",
@@ -60,7 +60,7 @@
           "name": "最近捕获状态",
           "val": "",
           "type": "text",
-          "desc": "先正常登录，再开启V2EX临时凭证捕获插件并刷新 https://v2ex.com/mission/daily；成功后关闭临时插件。"
+          "desc": "v2ex5支持首页、每日奖励、余额及设置页；未保存会给出原因。第二账号保存后账号总数应增加。"
         },
         {
           "id": "gzd_v2ex_last_result",
@@ -91,7 +91,7 @@
           "desc": "仅临时捕获插件启用、奖励页响应命中时更新；不包含Cookie值。"
         }
       ],
-      "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261214-v2ex4"
+      "script": "https://proxy.231127.xyz:8443/scripts/loon/loon-v2ex-checkin.js?v=20261214-v2ex5"
     }
   ]
 }
