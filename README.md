@@ -25,7 +25,7 @@ Mac mini、Loon和GitHub Actions统一回执见[实时签到日历](https://prox
 
 | 来源与计划 | 任务 | 今日结果 | 最近完成时间 |
 |---|---|---|---|
-| Mac mini · 每日签到 | WorkBuddy | 今日已签到 | 20:05:03 |
+| Mac mini · 每日签到 | WorkBuddy | 今日已签到 | 00:05:04 |
 | Mac mini · 等待当前设备回执 | Qoder CN | 待回执 | — |
 | GitHub Actions · 08:00 | 百度贴吧 | 待回执 | — |
 | GitHub Actions · 08:35 | 中国移动 | 待回执 | — |
@@ -34,7 +34,7 @@ Mac mini、Loon和GitHub Actions统一回执见[实时签到日历](https://prox
 | Loon · 08:05 / 09:05 / 12:05 | 瓶子 / 瓶心 | 待回执 | — |
 | Loon · 08:20 | 小米社区 | 待回执 | — |
 | Loon · 08:23 | 中国移动 | 待回执 | — |
-| Loon · 08:40 / 12:40 | V2EX 多账号 | 签到成功（2个账号） | 12:40:03 |
+| Loon · 08:40 / 12:40 | V2EX 多账号 | 待回执 | — |
 
 上报失败不等于签到失败；配置检查不算签到成功。实时页面每分钟刷新，仓库随回执同步，另有每30分钟定时补偿。
 <!-- checkin-board:end -->
