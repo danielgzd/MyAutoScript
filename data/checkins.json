@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-16 08:05:06",
+  "at": "2026-12-16 08:20:00",
   "items": [
     {
       "id": "mac.workbuddy",
@@ -466,7 +466,24 @@
       "name": "小米社区",
       "note": "等待真实执行回执；任务配置不代表已签到",
       "platform": "loon",
-      "records": {},
+      "records": {
+        "2026-12-16": {
+          "accounts": [
+            {
+              "at": "2026-12-16T00:20:00.671+00:00",
+              "code": "failed",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-16T00:20:00.671+00:00",
+          "code": "failed",
+          "note": "08:20:00 · 签到失败",
+          "runs": [
+            "mxpdvsvv:cua3gwh3"
+          ],
+          "status": "bad"
+        }
+      },
       "source": "Loon · 08:20"
     },
     {
