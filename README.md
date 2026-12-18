@@ -30,7 +30,7 @@ Mac mini、Loon和GitHub Actions统一回执见[实时签到日历](https://prox
 | GitHub Actions · 08:00 | 百度贴吧 | 待回执 | — |
 | GitHub Actions · 08:35 | 中国移动 | 待回执 | — |
 | GitHub Actions · 08:50 | 夸克网盘 | 待回执 | — |
-| Loon · 07:17 | 途虎养车 | 待回执 | — |
+| Loon · 07:17 | 途虎养车 | 签到成功 | 07:17:02 |
 | Loon · 08:05 / 09:05 / 12:05 | 瓶子 / 瓶心 | 待回执 | — |
 | Loon · 08:20 | 小米社区 | 待回执 | — |
 | Loon · 08:23 | 中国移动 | 待回执 | — |
