@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-19 08:20:00",
+  "at": "2026-12-19 08:23:00",
   "items": [
     {
       "id": "mac.workbuddy",
@@ -803,6 +803,38 @@
           "note": "08:23:00 · 待配置",
           "runs": [
             "mxqtfie8:w6h99b29"
+          ],
+          "status": "unknown"
+        },
+        "2026-12-18": {
+          "accounts": [
+            {
+              "at": "2026-12-18T00:23:00.269+00:00",
+              "code": "unconfigured",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-18T00:23:00.269+00:00",
+          "code": "unconfigured",
+          "note": "08:23:00 · 待配置",
+          "runs": [
+            "mxs8vd0n:1xwexbpu"
+          ],
+          "status": "unknown"
+        },
+        "2026-12-19": {
+          "accounts": [
+            {
+              "at": "2026-12-19T00:23:00.368+00:00",
+              "code": "unconfigured",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-19T00:23:00.368+00:00",
+          "code": "unconfigured",
+          "note": "08:23:00 · 待配置",
+          "runs": [
+            "mxtob7r3:e5ha1xdj"
           ],
           "status": "unknown"
         }
