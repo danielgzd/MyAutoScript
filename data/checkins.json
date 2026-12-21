@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-20 13:42:44",
+  "at": "2026-12-21 09:05:00",
   "items": [
     {
       "id": "mac.workbuddy",
@@ -714,6 +714,22 @@
             "mxv1e70p:gh06rqw5"
           ],
           "status": "ok"
+        },
+        "2026-12-21": {
+          "accounts": [
+            {
+              "at": "2026-12-20T23:17:03.994+00:00",
+              "code": "success",
+              "id": "a340ca71c0002b594"
+            }
+          ],
+          "at": "2026-12-20T23:17:03.994+00:00",
+          "code": "success",
+          "note": "07:17:03 · 签到成功",
+          "runs": [
+            "mxwgu1jy:i9pi1bo8"
+          ],
+          "status": "ok"
         }
       },
       "source": "Loon · 07:17"
@@ -819,6 +835,22 @@
             "mxvbok5n:f17gyyrk"
           ],
           "status": "ok"
+        },
+        "2026-12-21": {
+          "accounts": [
+            {
+              "at": "2026-12-21T01:05:00.491+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-21T01:05:00.491+00:00",
+          "code": "already",
+          "note": "09:05:00 · 今日已签到",
+          "runs": [
+            "mxwkoxmu:zvr6yupw"
+          ],
+          "status": "ok"
         }
       },
       "source": "Loon · 08:05 / 09:05 / 12:05"
@@ -908,6 +940,22 @@
             "mxv3n7i1:dd1lsh46"
           ],
           "status": "bad"
+        },
+        "2026-12-21": {
+          "accounts": [
+            {
+              "at": "2026-12-21T00:20:00.374+00:00",
+              "code": "failed",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-21T00:20:00.374+00:00",
+          "code": "failed",
+          "note": "08:20:00 · 签到失败",
+          "runs": [
+            "mxwj321i:u77q0p13"
+          ],
+          "status": "bad"
         }
       },
       "source": "Loon · 08:20"
@@ -995,6 +1043,22 @@
           "note": "08:23:00 · 待配置",
           "runs": [
             "mxv3r2d2:rllo99sz"
+          ],
+          "status": "unknown"
+        },
+        "2026-12-21": {
+          "accounts": [
+            {
+              "at": "2026-12-21T00:23:00.196+00:00",
+              "code": "unconfigured",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-21T00:23:00.196+00:00",
+          "code": "unconfigured",
+          "note": "08:23:00 · 待配置",
+          "runs": [
+            "mxwj6wyk:9f116yle"
           ],
           "status": "unknown"
         }
@@ -1130,6 +1194,27 @@
           "note": "12:40:00 · 今日已签到 · 2 个账号",
           "runs": [
             "mxvcxkjq:u1jo3obs"
+          ],
+          "status": "ok"
+        },
+        "2026-12-21": {
+          "accounts": [
+            {
+              "at": "2026-12-21T00:40:06.833+00:00",
+              "code": "success",
+              "id": "a840bac0766362349"
+            },
+            {
+              "at": "2026-12-21T00:40:04.371+00:00",
+              "code": "success",
+              "id": "a866f9856c8e2941a"
+            }
+          ],
+          "at": "2026-12-21T00:40:06.833+00:00",
+          "code": "success",
+          "note": "08:40:06 · 签到成功 · 2 个账号",
+          "runs": [
+            "mxwjss03:mw3i8grd"
           ],
           "status": "ok"
         }
