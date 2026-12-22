@@ -1401,6 +1401,14 @@
         }
       },
       "source": "Loon · 08:40 / 12:40"
+    },
+    {
+      "id": "loon.115",
+      "name": "115网盘",
+      "note": "等待真实执行回执；任务配置不代表已签到",
+      "platform": "loon",
+      "records": {},
+      "source": "Loon · 08:35"
     }
   ],
   "schema": 1,
