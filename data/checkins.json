@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-21 14:26:46",
+  "at": "2026-12-22 08:05:00",
   "items": [
     {
       "id": "mac.workbuddy",
@@ -778,6 +778,22 @@
             "mxwgu1jy:i9pi1bo8"
           ],
           "status": "ok"
+        },
+        "2026-12-22": {
+          "accounts": [
+            {
+              "at": "2026-12-21T23:17:06.975+00:00",
+              "code": "success",
+              "id": "a340ca71c0002b594"
+            }
+          ],
+          "at": "2026-12-21T23:17:06.975+00:00",
+          "code": "success",
+          "note": "07:17:06 · 签到成功",
+          "runs": [
+            "mxxw9wbv:jj49tf6d"
+          ],
+          "status": "ok"
         }
       },
       "source": "Loon · 07:17"
@@ -897,6 +913,22 @@
           "note": "12:05:00 · 今日已签到",
           "runs": [
             "mxwr4esp:uuqqqeva"
+          ],
+          "status": "ok"
+        },
+        "2026-12-22": {
+          "accounts": [
+            {
+              "at": "2026-12-22T00:05:00.573+00:00",
+              "code": "success",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-22T00:05:00.573+00:00",
+          "code": "success",
+          "note": "08:05:00 · 签到成功",
+          "runs": [
+            "mxxxzmbd:cyk8qtgl"
           ],
           "status": "ok"
         }
