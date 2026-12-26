@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-25 15:03:22",
+  "at": "2026-12-26 09:05:00",
   "items": [
     {
       "id": "mac.workbuddy",
@@ -1034,6 +1034,22 @@
             "my26lgad:azx79r2x"
           ],
           "status": "ok"
+        },
+        "2026-12-26": {
+          "accounts": [
+            {
+              "at": "2026-12-25T23:17:01.891+00:00",
+              "code": "success",
+              "id": "a340ca71c0002b594"
+            }
+          ],
+          "at": "2026-12-25T23:17:01.891+00:00",
+          "code": "success",
+          "note": "07:17:01 · 签到成功",
+          "runs": [
+            "my3m1axj:sr3acxvm"
+          ],
+          "status": "ok"
         }
       },
       "source": "Loon · 07:17"
@@ -1219,6 +1235,22 @@
             "my2gvtqp:pi8wnr0e"
           ],
           "status": "ok"
+        },
+        "2026-12-26": {
+          "accounts": [
+            {
+              "at": "2026-12-26T01:05:00.189+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-26T01:05:00.189+00:00",
+          "code": "already",
+          "note": "09:05:00 · 今日已签到",
+          "runs": [
+            "my3pw6qh:krw64gr0"
+          ],
+          "status": "ok"
         }
       },
       "source": "Loon · 08:05 / 09:05 / 12:05"
@@ -1388,6 +1420,22 @@
             "my28ugsy:sebniff1"
           ],
           "status": "bad"
+        },
+        "2026-12-26": {
+          "accounts": [
+            {
+              "at": "2026-12-26T00:20:00.509+00:00",
+              "code": "failed",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-26T00:20:00.509+00:00",
+          "code": "failed",
+          "note": "08:20:00 · 签到失败",
+          "runs": [
+            "my3oabh5:shc6xyhv"
+          ],
+          "status": "bad"
         }
       },
       "source": "Loon · 08:20"
@@ -1555,6 +1603,22 @@
           "note": "08:23:00 · 待配置",
           "runs": [
             "my28yblp:90jiuh0o"
+          ],
+          "status": "unknown"
+        },
+        "2026-12-26": {
+          "accounts": [
+            {
+              "at": "2026-12-26T00:23:00.227+00:00",
+              "code": "unconfigured",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-26T00:23:00.227+00:00",
+          "code": "unconfigured",
+          "note": "08:23:00 · 待配置",
+          "runs": [
+            "my3oe6b7:zlx6tdnt"
           ],
           "status": "unknown"
         }
@@ -1797,6 +1861,27 @@
             "my2i4tzk:ue9a8urz"
           ],
           "status": "ok"
+        },
+        "2026-12-26": {
+          "accounts": [
+            {
+              "at": "2026-12-26T00:40:02.020+00:00",
+              "code": "success",
+              "id": "a840bac0766362349"
+            },
+            {
+              "at": "2026-12-26T00:40:01.340+00:00",
+              "code": "success",
+              "id": "a866f9856c8e2941a"
+            }
+          ],
+          "at": "2026-12-26T00:40:02.020+00:00",
+          "code": "success",
+          "note": "08:40:02 · 签到成功 · 2 个账号",
+          "runs": [
+            "my3p01dh:bwcfwbdi"
+          ],
+          "status": "ok"
         }
       },
       "source": "Loon · 08:40 / 12:40"
@@ -1852,6 +1937,22 @@
           "note": "09:09:41 · 签到成功",
           "runs": [
             "my2amchi:pfp1r2t0"
+          ],
+          "status": "ok"
+        },
+        "2026-12-26": {
+          "accounts": [
+            {
+              "at": "2026-12-26T00:35:00.812+00:00",
+              "code": "success",
+              "id": "a933b5bde9ce67dce"
+            }
+          ],
+          "at": "2026-12-26T00:35:00.812+00:00",
+          "code": "success",
+          "note": "08:35:00 · 签到成功",
+          "runs": [
+            "my3otlxp:b0cjetna"
           ],
           "status": "ok"
         }
