@@ -2,13 +2,13 @@
 <!-- sign-status:start -->
 #### 🤖 最近运行信息
 - **运行脚本**: `auto-tieba-qiandao.py`
-- **运行时间**: 2026-12-25 13:09:10（北京时间）
+- **运行时间**: 2026-12-26 13:06:43（北京时间）
 - **运行结果**: 部分异常，请查看日志
 - **本次新签到**: 211 个
 - **今日已签到**: 0 个
 - **签到异常**: 8 个
 - **总计**: 219 个
-- **运行记录**: [查看日志](https://github.com/danielgzd/MyAutoScript/actions/runs/51729078969/attempts/1)
+- **运行记录**: [查看日志](https://github.com/danielgzd/MyAutoScript/actions/runs/51900344918/attempts/1)
 <!-- sign-status:end -->
 
 
