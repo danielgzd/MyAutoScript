@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-29 15:43:09",
+  "at": "2026-12-30 09:05:00",
   "items": [
     {
       "id": "mac.workbuddy",
@@ -1290,6 +1290,22 @@
             "my7wcv0w:2tpc5jwa"
           ],
           "status": "ok"
+        },
+        "2026-12-30": {
+          "accounts": [
+            {
+              "at": "2026-12-29T23:17:02.508+00:00",
+              "code": "success",
+              "id": "a340ca71c0002b594"
+            }
+          ],
+          "at": "2026-12-29T23:17:02.508+00:00",
+          "code": "success",
+          "note": "07:17:02 · 签到成功",
+          "runs": [
+            "my9bsphz:o0e74ias"
+          ],
+          "status": "ok"
         }
       },
       "source": "Loon · 07:17"
@@ -1539,6 +1555,22 @@
             "my86n8dg:mt7egbg9"
           ],
           "status": "ok"
+        },
+        "2026-12-30": {
+          "accounts": [
+            {
+              "at": "2026-12-30T01:05:00.396+00:00",
+              "code": "already",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-30T01:05:00.396+00:00",
+          "code": "already",
+          "note": "09:05:00 · 今日已签到",
+          "runs": [
+            "my9fnlk7:2dq9wmzy"
+          ],
+          "status": "ok"
         }
       },
       "source": "Loon · 08:05 / 09:05 / 12:05"
@@ -1770,6 +1802,22 @@
           "note": "08:20:00 · 签到失败",
           "runs": [
             "my7ylvln:d0pmc37z"
+          ],
+          "status": "bad"
+        },
+        "2026-12-30": {
+          "accounts": [
+            {
+              "at": "2026-12-30T00:20:00.517+00:00",
+              "code": "failed",
+              "id": "default"
+            }
+          ],
+          "at": "2026-12-30T00:20:00.517+00:00",
+          "code": "failed",
+          "note": "08:20:00 · 签到失败",
+          "runs": [
+            "my9e1q4q:gsp6iv5y"
           ],
           "status": "bad"
         }
@@ -2329,6 +2377,27 @@
             "my87w8lm:248box7a"
           ],
           "status": "ok"
+        },
+        "2026-12-30": {
+          "accounts": [
+            {
+              "at": "2026-12-30T00:40:03.635+00:00",
+              "code": "success",
+              "id": "a840bac0766362349"
+            },
+            {
+              "at": "2026-12-30T00:40:02.283+00:00",
+              "code": "success",
+              "id": "a866f9856c8e2941a"
+            }
+          ],
+          "at": "2026-12-30T00:40:03.635+00:00",
+          "code": "success",
+          "note": "08:40:03 · 签到成功 · 2 个账号",
+          "runs": [
+            "my9erg45:c52qrzuo"
+          ],
+          "status": "ok"
         }
       },
       "source": "Loon · 08:40 / 12:40"
@@ -2448,6 +2517,22 @@
           "note": "08:35:01 · 签到成功",
           "runs": [
             "my7z55w4:ewcfydie"
+          ],
+          "status": "ok"
+        },
+        "2026-12-30": {
+          "accounts": [
+            {
+              "at": "2026-12-30T00:35:04.456+00:00",
+              "code": "success",
+              "id": "a933b5bde9ce67dce"
+            }
+          ],
+          "at": "2026-12-30T00:35:04.456+00:00",
+          "code": "success",
+          "note": "08:35:04 · 签到成功",
+          "runs": [
+            "my9el0o5:rux6sxk7"
           ],
           "status": "ok"
         }
